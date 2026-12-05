@@ -331,7 +331,94 @@ document.getElementById("queueButton")
 window.verifyReleasePayment = verifyReleasePayment;
 window.publishRelease = publishRelease;
 window.rejectRelease = rejectRelease;
-  
+  let artistUserRecords = [];
+let artistUserMode = "";
+
+async function loadArtistUserList(type) {
+  const message = document.getElementById("artistUserMessage");
+  const results = document.getElementById("artistUserResults");
+
+  artistUserMode = type;
+  message.textContent = "Loading " + type + "...";
+  results.innerHTML = "";
+
+  const table = type === "artists" ? "artist_profiles" : "profiles";
+
+  const columns = type === "artists"
+    ? "id,stage_name,bio,country,province,district,town,verification_status,created_at"
+    : "id,display_name,username,account_type,country,province,district,town_city,created_at";
+
+  const { data, error } = await client
+    .from(table)
+    .select(columns)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    message.textContent = "Could not load " + type + ": " + error.message;
+    return;
+  }
+
+  artistUserRecords = data || [];
+  message.textContent = artistUserRecords.length + " " + type + " found.";
+
+  renderArtistUserList();
+}
+
+function renderArtistUserList() {
+  const results = document.getElementById("artistUserResults");
+  const search = document.getElementById("artistUserSearch").value.toLowerCase();
+
+  const filtered = artistUserRecords.filter(item =>
+    JSON.stringify(item).toLowerCase().includes(search)
+  );
+
+  if (!filtered.length) {
+    results.textContent = "No matching records found.";
+    return;
+  }
+
+  results.innerHTML = filtered.map(item => {
+    const name = artistUserMode === "artists"
+      ? item.stage_name
+      : item.display_name || item.username || "Unnamed user";
+
+    const location = [
+      item.town || item.town_city,
+      item.district,
+      item.province,
+      item.country
+    ].filter(Boolean).join(", ");
+
+    const status = artistUserMode === "artists"
+      ? item.verification_status || "Not verified"
+      : item.account_type || "User";
+
+    return `
+      <div class="card">
+        <h3>${escapeAdminHTML(name)}</h3>
+        <p>${escapeAdminHTML(location || "Location not provided")}</p>
+        <p>Status / Account type: ${escapeAdminHTML(status)}</p>
+        <p>Joined: ${escapeAdminHTML(
+          item.created_at
+            ? new Date(item.created_at).toLocaleDateString()
+            : "Unknown"
+        )}</p>
+        ${artistUserMode === "artists" && item.bio
+          ? `<p>${escapeAdminHTML(item.bio)}</p>`
+          : ""}
+      </div>
+    `;
+  }).join("");
+}
+
+document.getElementById("loadArtistsButton")
+  .addEventListener("click", () => loadArtistUserList("artists"));
+
+document.getElementById("loadUsersButton")
+  .addEventListener("click", () => loadArtistUserList("users"));
+
+document.getElementById("artistUserSearch")
+  .addEventListener("input", renderArtistUserList);
 checkAdminAccess();
 </script>
 </body>
