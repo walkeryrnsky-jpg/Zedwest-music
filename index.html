@@ -343,7 +343,7 @@
       else alert('Download failed: '+(error.message||'Please try again.'));
     }
   }
-  function makeReleaseLink(id){const url=new URL(window.location.href);url.search='';url.hash='';url.searchParams.set('release',id);return url.toString();}
+  function makeReleaseLink(id){return 'https://zedwestmusic-share.onrender.com/share/'+encodeURIComponent(id);}
   async function shareRelease(id){const url=makeReleaseLink(id);try{if(navigator.share){await navigator.share({title:'ZEDWESTMUSIC release',url});}else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(url);alert('Release link copied: '+url);}else{window.prompt('Copy this release link:',url);}}catch(error){if(error&&error.name!=='AbortError')window.prompt('Copy this release link:',url);}}
   function closeReleaseDetail(){document.getElementById('releaseDetail').classList.remove('open');document.body.style.overflow='';}
   window.openRelease=openRelease;window.closeReleaseDetail=closeReleaseDetail;window.shareRelease=shareRelease;window.downloadRelease=downloadRelease;
