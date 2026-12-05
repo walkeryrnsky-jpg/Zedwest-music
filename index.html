@@ -116,6 +116,19 @@
   })();
 </script>
 <script>
+  function showAccountPanel(event) {
+  if (event) event.preventDefault();
+
+  const accountPanel = document.getElementById('account');
+
+  if (!accountPanel) return;
+
+  accountPanel.style.display = 'block';
+  accountPanel.scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
+  }
   document.getElementById('year').textContent=new Date().getFullYear();
   const genreChoices = {
     "Afrobeats":["Afropop","Afro-fusion","Afro-soul"],
