@@ -430,7 +430,37 @@ document.getElementById("loadUsersButton")
 
 document.getElementById("artistUserSearch")
   .addEventListener("input", renderArtistUserList);
-checkAdminAccess();
+async function updateArtistVerification(id, status) {
+  if (window.currentAdmin?.role !== "master_admin") {
+    alert("Only Master Admin can verify artists.");
+    return;
+  }
+
+  if (!["verified", "rejected"].includes(status)) return;
+
+  const action = status === "verified" ? "verify" : "reject";
+
+  if (!confirm("Are you sure you want to " + action + " this artist?")) {
+    return;
+  }
+
+  const { error } = await client
+    .from("artist_profiles")
+    .update({ verification_status: status })
+    .eq("id", id);
+
+  if (error) {
+    alert("Update failed: " + error.message);
+    return;
+  }
+
+  alert("Artist verification status updated successfully.");
+
+  await loadArtistUserList("artists");
+}
+
+window.updateArtistVerification = updateArtistVerification;
+  checkAdminAccess();
 </script>
 </body>
   </html>
