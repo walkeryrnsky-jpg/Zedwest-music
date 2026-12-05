@@ -86,10 +86,40 @@ input{width:100%;padding:13px;margin:7px 0 14px;background:#111;color:white;bord
 </div>
 
 <div id="masterPanel" class="card hidden">
-<h2>Master Admin Controls</h2>
-<p>Invite administrators, assign permissions and manage administrator accounts.</p>
-<p class="small">Secure email invitations and full or limited access will be connected through a server-side function. No administrator can grant themselves access.</p>
+
+<div class="dash-item">
+  <h3>Invite a new administrator</h3>
+  <label for="newAdminEmail">Administrator email</label>
+  <input id="newAdminEmail" type="email"
+    placeholder="Enter their email address">
+
+  <p>Choose administrator permissions:</p>
+
+  <label>
+    <input type="checkbox" id="adminFullAccess">
+    Full administrator access
+  </label>
+
+  <label>
+    <input type="checkbox" id="adminReviewPermission">
+    Review and publish releases
+  </label>
+
+  <label>
+    <input type="checkbox" id="adminPaymentPermission">
+    Verify or reject payments
+  </label>
+
+  <button type="button" id="inviteAdminButton">
+    Send administrator invitation
+  </button>
+
+  <p id="inviteAdminMessage" class="small"></p>
+</div>
+
+<h3>Existing administrators</h3>
 <div id="adminMembers"></div>
+  
 </div>
 </section>
 </main>
