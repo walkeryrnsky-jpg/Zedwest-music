@@ -490,6 +490,108 @@ async function updateArtistVerification(id, status) {
 }
 
 window.updateArtistVerification = updateArtistVerification;
+  
+// MASTER ADMIN INVITATIONS
+const inviteButton = document.getElementById("inviteAdminButton");
+const inviteMessage = document.getElementById("inviteAdminMessage");
+const fullAccessBox = document.getElementById("adminFullAccess");
+const reviewBox = document.getElementById("adminReviewPermission");
+const paymentBox = document.getElementById("adminPaymentPermission");
+
+fullAccessBox.addEventListener("change", () => {
+  if (fullAccessBox.checked) {
+    reviewBox.checked = false;
+    paymentBox.checked = false;
+  }
+});
+
+function updateLimitedPermissions() {
+  if (reviewBox.checked || paymentBox.checked) {
+    fullAccessBox.checked = false;
+  }
+}
+
+reviewBox.addEventListener("change", updateLimitedPermissions);
+paymentBox.addEventListener("change", updateLimitedPermissions);
+
+async function loadAdminMembers() {
+  const box = document.getElementById("adminMembers");
+  box.textContent = "Loading administrators...";
+
+  const { data, error } = await client
+    .from("admin_members")
+    .select("user_id,role,permissions")
+    .order("role");
+
+  if (error) {
+    box.textContent = "Could not load administrators: " + error.message;
+    return;
+  }
+
+  box.innerHTML = (data || []).map(admin => `
+    <div class="card">
+      <p><strong>Role:</strong> ${escapeAdminHTML(admin.role)}</p>
+      <p><strong>User ID:</strong> ${escapeAdminHTML(admin.user_id)}</p>
+      <p><strong>Permissions:</strong> ${escapeAdminHTML(JSON.stringify(admin.permissions))}</p>
+    </div>
+  `).join("") || "No administrators found.";
+}
+
+inviteButton.addEventListener("click", async () => {
+  if (window.currentAdmin?.role !== "master_admin") {
+    inviteMessage.textContent = "Only Master Admin can send invitations.";
+    return;
+  }
+
+  const email = document.getElementById("newAdminEmail").value.trim();
+
+  if (!email) {
+    inviteMessage.textContent = "Enter the administrator's email address.";
+    return;
+  }
+
+  let permissions = {};
+
+  if (fullAccessBox.checked) {
+    permissions = { all: true };
+  } else {
+    if (reviewBox.checked) permissions.review_releases = true;
+    if (paymentBox.checked) permissions.verify_payments = true;
+  }
+
+  if (!Object.keys(permissions).length) {
+    inviteMessage.textContent = "Choose at least one permission.";
+    return;
+  }
+
+  inviteButton.disabled = true;
+  inviteMessage.textContent = "Sending invitation...";
+
+  const { data, error } = await client.functions.invoke("invite-admin", {
+    body: { email, permissions }
+  });
+
+  inviteButton.disabled = false;
+
+  if (error) {
+    inviteMessage.textContent = "Invitation failed: " + error.message;
+    return;
+  }
+
+  if (data?.error) {
+    inviteMessage.textContent = "Invitation failed: " + data.error;
+    return;
+  }
+
+  inviteMessage.textContent = "Invitation sent successfully to " + email;
+  document.getElementById("newAdminEmail").value = "";
+  fullAccessBox.checked = false;
+  reviewBox.checked = false;
+  paymentBox.checked = false;
+
+  await loadAdminMembers();
+});
+  
   checkAdminAccess();
 </script>
 </body>
