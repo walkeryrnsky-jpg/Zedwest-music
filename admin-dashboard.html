@@ -567,21 +567,47 @@ inviteButton.addEventListener("click", async () => {
   inviteButton.disabled = true;
   inviteMessage.textContent = "Sending invitation...";
 
-  const { data, error } = await client.functions.invoke("invite-admin", {
-    body: { email, permissions }
-  });
+  let data = null;
+let error = null;
 
-  inviteButton.disabled = false;
+try {
+    const result = await client.functions.invoke("invite-admin", {
+        body: { email, permissions }
+    });
+    data = result.data;
+    error = result.error;
+} catch (requestError) {
+    error = requestError;
+}
 
-  if (error) {
-    inviteMessage.textContent = "Invitation failed: " + error.message;
+inviteButton.disabled = false;
+
+if (error) {
+    let detail = error.message || "Unknown request error";
+
+    try {
+        const response = error.context;
+        if (response && typeof response.clone === "function") {
+            const responseBody = await response.clone().json();
+            if (responseBody?.error) detail = responseBody.error;
+            else if (responseBody?.message) detail = responseBody.message;
+        }
+    } catch (_) {}
+
+    const status = error.context?.status;
+
+    inviteMessage.textContent =
+        "Invitation failed" +
+        (status ? " (HTTP " + status + ")" : "") +
+        ": " + detail;
     return;
-  }
+}
 
-  if (data?.error) {
+if (data?.error) {
     inviteMessage.textContent = "Invitation failed: " + data.error;
     return;
-  }
+}
+  
 
   inviteMessage.textContent = "Invitation sent successfully to " + email;
   document.getElementById("newAdminEmail").value = "";
