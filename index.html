@@ -156,7 +156,11 @@
     const client=window.zedwestSupabase;
     if(!client){message.textContent='Supabase is not ready: '+(window.zedwestSupabaseError||'connection setup failed')+'.';return;}
     const {data:{user},error:authError}=await client.auth.getUser();
-    if(authError||!user){message.textContent='Please create an account or log in before uploading.';document.getElementById('account').scrollIntoView({behavior:'smooth'});return;}
+    if(authError||!user){
+  message.textContent='Please create an account or log in before uploading.';
+  showAccountPanel();
+  return;
+    }
     const file=document.getElementById('releaseMedia').files[0];
     if(!file){message.textContent='Choose an audio or video file first.';return;}
     const selectedType=document.getElementById('releaseType').value;
