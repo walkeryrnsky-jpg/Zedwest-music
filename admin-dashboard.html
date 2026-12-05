@@ -68,9 +68,16 @@ input{width:100%;padding:13px;margin:7px 0 14px;background:#111;color:white;bord
 <div class="card">
 <h2>Artists & Users</h2>
 <p>Manage musicians and registered platform users.</p>
-<div class="small">User management will be connected here.</div>
+<div class="small">User
+<div id="artistUserManager">
+  <div class="grid">
+    <button type="button" id="loadArtistsButton">Load Artists</button>
+    <button type="button" id="loadUsersButton">Load Users</button>
+  </div>
+  <input id="artistUserSearch" type="search" placeholder="Search by name or username">
+  <div id="artistUserMessage" class="status">Choose a list to load.</div>
+  <div id="artistUserResults"></div>
 </div>
-
 <div class="card">
 <h2>Platform Statistics</h2>
 <p>Streams, downloads, users and engagement.</p>
