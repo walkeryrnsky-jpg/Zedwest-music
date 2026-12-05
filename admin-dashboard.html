@@ -406,7 +406,18 @@ function renderArtistUserList() {
         ${artistUserMode === "artists" && item.bio
           ? `<p>${escapeAdminHTML(item.bio)}</p>`
           : ""}
-      </div>
+              ${artistUserMode === "artists" &&
+          window.currentAdmin?.role === "master_admin" &&
+          item.verification_status !== "verified" ? `
+          <button type="button"
+            onclick="updateArtistVerification('${item.id}','verified')">
+            Verify Artist
+          </button>
+          <button type="button"
+            onclick="updateArtistVerification('${item.id}','rejected')">
+            Reject Verification
+          </button>
+        ` : ""} </div>
     `;
   }).join("");
 }
