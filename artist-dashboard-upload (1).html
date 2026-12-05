@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101010">
+<title>ZEDWESTMUSIC.COM — Artist Dashboard</title>
+<style>
+
+    :root{--bg:#101010;--surface:#191919;--surface2:#222;--text:#f7f7f7;--muted:#aaa;--accent:#e8bd62;--line:#333;--radius:18px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.5}
+    a{color:inherit;text-decoration:none}button,input{font:inherit}.wrap{width:min(1120px,92%);margin:auto}
+    header{position:sticky;top:0;z-index:10;background:rgba(16,16,16,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+    .nav{min-height:74px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.5px}.brand img{width:44px;height:44px;object-fit:cover;border-radius:50%;border:1px solid var(--accent)}.brand span{font-size:15px}.navlinks{display:flex;gap:20px;color:#ddd;font-size:14px}.navlinks a:hover{color:var(--accent)}.nav-actions{display:flex;gap:9px;align-items:center}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#17120a;font-weight:800;font-size:13px;cursor:pointer}.btn.outline{background:transparent;color:var(--accent)}.btn.small{padding:8px 12px}.menu{display:none;background:none;border:0;color:white;font-size:25px}
+    .hero{padding:64px 0 46px;background:radial-gradient(ellipse at 85% 15%,rgba(232,189,98,.17),transparent 38%),linear-gradient(120deg,#111,#17130c)}.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:35px;align-items:center}.eyebrow{color:var(--accent);font-weight:800;text-transform:uppercase;letter-spacing:2px;font-size:11px}.hero h1{font-size:clamp(38px,6vw,68px);line-height:1.03;margin:14px 0}.hero p{color:#c5c5c5;max-width:560px}.hero-buttons{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}.hero-art{min-height:290px;border:1px solid #57472a;border-radius:28px;background:linear-gradient(145deg,#302513,#111 65%);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.hero-art:before,.hero-art:after{content:"";position:absolute;border:1px solid rgba(232,189,98,.25);border-radius:50%;width:260px;height:260px}.hero-art:after{width:190px;height:190px}.hero-note{z-index:1;text-align:center;color:var(--accent);font-weight:900;font-size:clamp(22px,4vw,38px);letter-spacing:2px;text-shadow:0 8px 30px #000}
+    section{padding:38px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:18px}.section-head h2{margin:0;font-size:25px}.section-head p{margin:4px 0 0;color:var(--muted);font-size:13px}.see{color:var(--accent);font-size:13px}
+    .searchbar{display:flex;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:26px}.searchbar input{background:transparent;border:0;outline:0;color:white;width:100%}
+    .genres{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}.genre{padding:19px 10px;border-radius:15px;background:linear-gradient(145deg,#292319,#1b1b1b);border:1px solid #3a3327;text-align:center;font-weight:800;font-size:13px}.genre span{display:block;font-size:25px;margin-bottom:7px}
+    .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.music-card{background:var(--surface);border:1px solid var(--line);border-radius:17px;overflow:hidden}.cover{height:155px;background:linear-gradient(135deg,#4b3518,#171717 65%);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:38px;position:relative}.cover.video{background:linear-gradient(135deg,#17394a,#171717 70%)}.tag{position:absolute;left:10px;top:10px;background:#111d;color:var(--accent);border:1px solid #80632e;padding:4px 8px;border-radius:20px;font-size:10px}.card-body{padding:13px}.card-body h3{font-size:15px;margin:0 0 3px}.sub{color:var(--muted);font-size:12px}.stats{display:flex;gap:12px;color:var(--muted);font-size:11px;margin-top:10px}.card-actions{display:flex;gap:8px;margin-top:13px}.card-actions button{flex:1;border:1px solid var(--line);border-radius:9px;background:#252525;color:#eee;padding:8px;font-size:11px;cursor:pointer}
+    .artist-box{display:flex;align-items:center;gap:15px;background:var(--surface);border:1px solid var(--line);padding:13px;border-radius:14px}.avatar{width:55px;height:55px;border-radius:50%;background:#3c3020;display:grid;place-items:center;color:var(--accent);font-size:22px}.artist-box .sub{flex:1}.verified{color:#3195ff;font-weight:bold}
+    .upload-cta{background:linear-gradient(110deg,#302513,#191919);border:1px solid #594728;border-radius:22px;padding:27px;display:flex;justify-content:space-between;align-items:center;gap:20px}.upload-cta h2{margin:0 0 5px}.upload-cta p{margin:0;color:#c0b8aa;font-size:13px}
+    .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.contact{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:18px}.contact h3{margin:0 0 5px;font-size:16px}.contact p{margin:0 0 12px;color:var(--muted);font-size:13px}
+    footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:12px}.footer-inner{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+    .notice{font-size:11px;color:#999;margin-top:18px}.connection{font-size:11px;color:#aaa;margin-top:8px}.connection.ok{color:#79d69a}.connection.bad{color:#ff9b91}
+    .detail-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:100;display:none;overflow:auto;padding:24px 12px}.detail-backdrop.open{display:block}.detail-page{max-width:760px;margin:30px auto;background:#191919;border:1px solid #554629;border-radius:18px;padding:22px;position:relative}.detail-close{position:absolute;right:14px;top:12px;border:1px solid #555;background:#222;color:#fff;border-radius:50%;width:38px;height:38px;font-size:20px}.detail-page h2{padding-right:42px}.detail-media{width:100%;max-height:440px;margin-top:16px;background:#050505;border-radius:12px}.release-open{cursor:pointer}.release-open:focus{outline:2px solid var(--accent);outline-offset:3px}
+    .auth-panel{display:grid;gap:10px;max-width:520px}.auth-panel input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#111;color:#fff}.auth-actions{display:flex;gap:10px;flex-wrap:wrap}
+    .auth-status{display:none;margin:4px 0 0;padding:11px 13px;border:1px solid #554629;border-radius:10px;background:#211b10;color:#f1d28c;font-size:13px;line-height:1.45}
+    .auth-status.show{display:block}.auth-status.error{border-color:#713b36;background:#261615;color:#ffaaa1}
+    .btn:disabled{opacity:.65;cursor:not-allowed}
+    .auth-spinner{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:authSpin .7s linear infinite}
+    @keyframes authSpin{to{transform:rotate(360deg)}}
+
+    .dash-wrap{display:grid;gap:16px}.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.dash-card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:18px;min-width:0}.dash-card h3{margin:0 0 10px}.dash-card input,.dash-card textarea,.dash-card select{width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:#111;color:#fff;margin:4px 0 10px}.dash-card textarea{min-height:90px;resize:vertical}.dash-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.dash-item{padding:12px;border:1px solid var(--line);border-radius:11px;margin:9px 0;background:#141414}.dash-item p{margin:4px 0;color:var(--muted);font-size:12px}.dash-status{font-size:12px;color:var(--accent)}.dash-hidden{display:none!important}
+    @media(max-width:800px){.navlinks{display:none}.menu{display:block}.hero-grid{grid-template-columns:1fr}.hero{padding-top:42px}.hero-art{min-height:210px}.genres{grid-template-columns:repeat(3,1fr)}.cards{grid-template-columns:repeat(2,1fr)}.cover{height:130px}}
+    @media(max-width:460px){.brand span{font-size:12px}.nav-actions .outline{display:none}.genres{gap:8px}.genre{padding:14px 5px;font-size:11px}.cards{gap:10px}.card-body{padding:10px}.upload-cta{align-items:flex-start;flex-direction:column}.contact-grid{grid-template-columns:1fr}.hero-buttons .btn{width:100%}}
+  
+body{padding-bottom:30px}
+.dash-header{padding:16px 0;border-bottom:1px solid var(--line);background:#101010}
+.dash-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dash-header a{color:var(--accent);font-weight:800}
+.dash-page{padding-top:28px}
+</style>
+</head>
+<body>
+<header class="dash-header"><div class="wrap"><a href="index.html">← ZEDWESTMUSIC.COM</a><span>Artist &amp; Admin Dashboard</span><button class="btn outline small" id="dashboardLogout" type="button">Log out</button></div></header>
+<main class="dash-page">
+<section id="dashboard" class=""><div class="wrap dash-wrap"><div class="section-head"><div><h2 id="dashboardTitle">Your Dashboard</h2><p id="dashboardIntro">Manage your artist account and releases.</p></div><button class="btn outline small" type="button" onclick="refreshDashboard()">Refresh dashboard</button></div><p id="dashboardMessage" class="auth-status show" role="status" aria-live="polite">Loading your account…</p><div class="dash-grid"><div class="dash-card"><h3>Artist profile</h3><label for="dashStageName">Stage name</label><input id="dashStageName" maxlength="80"><label for="dashBio">Biography</label><textarea id="dashBio" maxlength="2000" placeholder="Tell listeners about yourself"></textarea><label for="dashCountry">Country</label><input id="dashCountry"><label for="dashProvince">Province</label><input id="dashProvince"><label for="dashDistrict">District</label><input id="dashDistrict"><label for="dashTown">Town / city</label><input id="dashTown"><div class="dash-row"><button class="btn" id="saveArtistProfile" type="button" onclick="saveArtistProfile()">Save profile</button></div><p class="notice">Profile image and cover uploads will be connected after the profile editor is confirmed.</p></div><div class="dash-card"><h3>My releases</h3><div id="artistReleaseList"><p class="sub">Sign in to load your releases.</p></div></div></div>
+<div class="dash-card" id="releaseUploadCard">
+  <h3>Upload music or video</h3>
+  <p class="sub">Submit your release for payment verification and admin approval. It will not appear publicly until approved.</p>
+  <form id="releaseUploadForm">
+    <label for="releaseTitle">Song / release title</label>
+    <input id="releaseTitle" maxlength="160" required placeholder="Enter the title">
+    <label for="releaseType">Release type</label>
+    <select id="releaseType" required>
+      <option value="single">Single audio — K30</option>
+      <option value="music_video">Music video — K60</option>
+    </select>
+    <label for="releaseCategory">Genre / category</label>
+    <select id="releaseCategory" required>
+      <option value="">Choose a genre</option>
+      <option>Afrobeats</option><option>Afro-pop</option><option>Hip-hop</option>
+      <option>Rap</option><option>R&amp;B</option><option>Gospel</option>
+      <option>Dancehall</option><option>Kalindula</option><option>Traditional</option>
+      <option>Pop</option><option>Reggae</option><option>Other</option>
+    </select>
+    <label for="releaseSubgenre">Subgenre (optional)</label>
+    <input id="releaseSubgenre" maxlength="100" placeholder="Subgenre">
+    <label for="releaseCountry">Country</label>
+    <input id="releaseCountry" maxlength="100" value="Zambia" required>
+    <label for="releaseProvince">Province</label>
+    <input id="releaseProvince" maxlength="100" placeholder="e.g. Western" required>
+    <label for="releaseDistrict">District</label>
+    <input id="releaseDistrict" maxlength="100" placeholder="e.g. Kalabo" required>
+    <label for="releaseTown">Town / city</label>
+    <input id="releaseTown" maxlength="100" placeholder="e.g. Kalabo">
+    <label for="releaseMedia">Audio / video file (max 100 MB)</label>
+    <input id="releaseMedia" type="file" accept="audio/*,video/*" required>
+    <label for="releaseCover">Cover image (optional)</label>
+    <input id="releaseCover" type="file" accept="image/*">
+    <label for="releasePaymentReference">Payment reference</label>
+    <input id="releasePaymentReference" maxlength="120" required placeholder="Enter transaction reference">
+    <label for="releasePaymentProof">Payment proof (image or PDF)</label>
+    <input id="releasePaymentProof" type="file" accept="image/*,.pdf,application/pdf" required>
+    <p class="sub" id="releaseFeeText">Upload fee: K30</p>
+    <button class="btn" id="submitReleaseButton" type="submit">Upload and submit for review</button>
+    <p class="auth-status" id="releaseUploadMessage" role="status" aria-live="polite"></p>
+  </form>
+</div>
+
+<div id="adminDashboard" class="dash-card dash-hidden"><h3>Administration</h3><p class="sub">Admin actions are shown only when Supabase confirms your administrator membership and permissions.</p><div class="dash-row"><button class="btn outline small" type="button" onclick="loadAdminQueue()">Load review queue</button><span id="adminRoleLabel" class="dash-status"></span></div><div id="adminQueue"></div><div id="adminManagement" class="dash-hidden"><hr style="border-color:var(--line);margin:18px 0"><h3>Additional administrators</h3><p class="sub">Master Admin only. Existing administrator accounts are listed below. Creating or changing administrator accounts must be handled by a secure server-side function; this page will not make direct browser-side admin changes.</p><div id="adminMembersList"></div></div></div></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+
+  // ZEDWESTMUSIC browser connection.
+  // This is a publishable key, intended for browser use; never put a secret/service_role key here.
+  (function () {
+    const projectUrl = "https://xclnkxwnqkwjdftlpdcy.supabase.co";
+    const publishableKey = "sb_publishable_dVQpukdRvq6cYeQGdQAC_A_XFuZYk39";
+
+    if (!window.supabase || typeof window.supabase.createClient !== "function") {
+      console.error("Supabase JS library did not load. Check internet access or the CDN.");
+      window.zedwestSupabaseError = "Supabase library did not load. Check your internet connection.";
+      return;
+    }
+
+    try {
+      window.zedwestSupabase = window.supabase.createClient(projectUrl, publishableKey);
+      console.log("ZEDWESTMUSIC Supabase client initialized.");
+    } catch (error) {
+      console.error("ZEDWESTMUSIC Supabase initialization failed:", error);
+      window.zedwestSupabaseError = error.message || "Supabase initialization failed.";
+    }
+  })();
+
+</script>
+<script>
+  const dashMessage=document.getElementById('dashboardMessage');
+  let dashboardUser=null, dashboardAdmin=null;
+  function dashSay(message,isError=false){dashMessage.textContent=message;dashMessage.classList.add('show');dashMessage.classList.toggle('error',!!isError);}
+  function safeDash(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  async function refreshDashboard(){
+    const client=window.zedwestSupabase;if(!client){dashSay('Supabase is not connected.',true);return;}
+    const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user){document.getElementById('dashboard').classList.add('dash-hidden');dashSay('Please sign in to open your dashboard.',true);return;}
+    dashboardUser=user;document.getElementById('dashboard').classList.remove('dash-hidden');document.getElementById('dashboardTitle').textContent='Welcome, '+(user.user_metadata?.stage_name||user.email||'Artist');
+    const {data:profile,error:profileError}=await client.from('artist_profiles').select('id,stage_name,bio,country,province,district,town,verification_status').eq('id',user.id).maybeSingle();
+    if(profileError){dashSay('Could not load artist profile: '+profileError.message,true);}else if(profile){for(const [id,val] of [['dashStageName',profile.stage_name],['dashBio',profile.bio],['dashCountry',profile.country],['dashProvince',profile.province],['dashDistrict',profile.district],['dashTown',profile.town]])document.getElementById(id).value=val||'';dashSay('Artist profile loaded.');}else{document.getElementById('dashStageName').value=user.user_metadata?.stage_name||'';dashSay('Your artist profile has not been created yet. You can create it by saving the profile form.');}
+    await loadArtistReleases();
+    const {data:membership,error:adminError}=await client.from('admin_members').select('role,permissions').eq('user_id',user.id).maybeSingle();
+    const adminPanel=document.getElementById('adminDashboard');adminPanel.classList.toggle('dash-hidden',!membership||!!adminError);dashboardAdmin=membership||null;
+    if(membership&&!adminError){document.getElementById('adminRoleLabel').textContent=membership.role==='master_admin'?'MASTER ADMIN':'ADMIN';document.getElementById('adminManagement').classList.toggle('dash-hidden',membership.role!=='master_admin');if(membership.role==='master_admin')await loadAdminMembers();}
+    document.getElementById('dashboard').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  async function saveArtistProfile(){
+    const client=window.zedwestSupabase;if(!client||!dashboardUser){dashSay('Sign in before saving your profile.',true);return;}
+    const row={id:dashboardUser.id,stage_name:document.getElementById('dashStageName').value.trim(),bio:document.getElementById('dashBio').value.trim(),country:document.getElementById('dashCountry').value.trim()||null,province:document.getElementById('dashProvince').value.trim()||null,district:document.getElementById('dashDistrict').value.trim()||null,town:document.getElementById('dashTown').value.trim()||null};
+    if(!row.stage_name){dashSay('Please enter your stage name.',true);return;}
+    const {error}=await client.from('artist_profiles').upsert(row,{onConflict:'id'});if(error){dashSay('Profile could not be saved: '+error.message,true);return;}dashSay('Artist profile saved successfully.');
+  }
+  async function loadArtistReleases(){
+    const box=document.getElementById('artistReleaseList');const {data,error}=await window.zedwestSupabase.from('music_releases').select('id,title,release_type,category,publication_status,upload_fee_kwacha,payment_status,created_at,view_count').eq('artist_id',dashboardUser.id).order('created_at',{ascending:false});
+    if(error){box.innerHTML='<p class="sub">Could not load releases: '+safeDash(error.message)+'</p>';return;}if(!data?.length){box.innerHTML='<p class="sub">You have not submitted any releases yet.</p>';return;}
+    box.innerHTML=data.map(r=>'<div class="dash-item"><strong>'+safeDash(r.title)+'</strong><p>'+safeDash(r.release_type)+' · '+safeDash(r.category)+' · K'+safeDash(r.upload_fee_kwacha??0)+'</p><p>Status: <strong>'+safeDash(r.publication_status)+'</strong> · '+Number(r.view_count||0).toLocaleString()+' views</p></div>').join('');
+  }
+  async function loadAdminQueue(){
+    if(!dashboardAdmin){dashSay('Administrator access was not confirmed.',true);return;}const box=document.getElementById('adminQueue');box.innerHTML='<p class="sub">Loading review queue…</p>';
+    const {data,error}=await window.zedwestSupabase.from('music_releases').select('id,artist_id,title,release_type,category,publication_status,upload_fee_kwacha,created_at').in('publication_status',['pending','approved']).order('created_at',{ascending:true});
+    if(error){box.innerHTML='<p class="sub">Review queue unavailable: '+safeDash(error.message)+'</p>';return;}if(!data?.length){box.innerHTML='<p class="sub">No releases are currently awaiting review.</p>';return;}
+    box.innerHTML=data.map(r=>'<div class="dash-item"><strong>'+safeDash(r.title)+'</strong><p>'+safeDash(r.release_type)+' · '+safeDash(r.category)+' · K'+safeDash(r.upload_fee_kwacha??0)+' · '+safeDash(r.publication_status)+'</p><p>Artist UID: '+safeDash(r.artist_id)+'</p><div class="dash-row"><button class="btn small" type="button" onclick="setReleaseDecision(\''+r.id+'\',\'published\')">Publish</button><button class="btn outline small" type="button" onclick="setReleaseDecision(\''+r.id+'\',\'rejected\')">Reject</button></div></div>').join('');
+  }
+  async function setReleaseDecision(id,status){
+    const allowed=dashboardAdmin?.role==='master_admin'||dashboardAdmin?.permissions?.review_releases===true;if(!allowed){dashSay('Your admin permissions do not allow release review.',true);return;}
+    const {error}=await window.zedwestSupabase.from('music_releases').update({publication_status:status}).eq('id',id);if(error){dashSay('Release update failed: '+error.message,true);return;}dashSay('Release status changed to '+status+'.');await loadAdminQueue();
+  }
+  async function loadAdminMembers(){
+    const box=document.getElementById('adminMembersList');const {data,error}=await window.zedwestSupabase.from('admin_members').select('user_id,role,permissions,created_at').order('created_at');if(error){box.innerHTML='<p class="sub">Could not load administrators: '+safeDash(error.message)+'</p>';return;}box.innerHTML=(data||[]).map(m=>'<div class="dash-item"><strong>'+safeDash(m.role)+'</strong><p>'+safeDash(m.user_id)+'</p><p>'+safeDash(JSON.stringify(m.permissions||{}))+'</p></div>').join('');
+  }
+
+  const releaseForm=document.getElementById('releaseUploadForm');
+  const releaseTypeSelect=document.getElementById('releaseType');
+  const releaseFeeText=document.getElementById('releaseFeeText');
+  const releaseUploadMessage=document.getElementById('releaseUploadMessage');
+  const releaseSubmitButton=document.getElementById('submitReleaseButton');
+  function releaseSay(message,isError=false){
+    releaseUploadMessage.textContent=message;
+    releaseUploadMessage.classList.add('show');
+    releaseUploadMessage.classList.toggle('error',!!isError);
+  }
+  function releaseFee(){
+    return releaseTypeSelect.value==='music_video'?60:30;
+  }
+  releaseTypeSelect.addEventListener('change',()=>{
+    releaseFeeText.textContent='Upload fee: K'+releaseFee();
+  });
+  async function uploadReleaseFile(file,folder){
+    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+    const path=dashboardUser.id+'/'+folder+'/'+Date.now()+'_'+safeName;
+    const {error}=await window.zedwestSupabase.storage.from('music-media').upload(path,file,{upsert:false,contentType:file.type||undefined});
+    if(error) throw error;
+    const {data}=window.zedwestSupabase.storage.from('music-media').getPublicUrl(path);
+    return {path,url:data.publicUrl};
+  }
+  releaseForm.addEventListener('submit',async(event)=>{
+    event.preventDefault();
+    if(!dashboardUser){releaseSay('Please sign in before uploading.',true);return;}
+    const media=document.getElementById('releaseMedia').files[0];
+    const proof=document.getElementById('releasePaymentProof').files[0];
+    const cover=document.getElementById('releaseCover').files[0];
+    if(!media||!proof){releaseSay('Choose your media file and payment proof.',true);return;}
+    if(media.size>100*1024*1024){releaseSay('Your media file is larger than 100 MB.',true);return;}
+    if(proof.size>10*1024*1024){releaseSay('Payment proof must be 10 MB or smaller.',true);return;}
+    if(cover&&cover.size>10*1024*1024){releaseSay('Cover image must be 10 MB or smaller.',true);return;}
+    const type=releaseTypeSelect.value;
+    if(type==='single'&&!media.type.startsWith('audio/')){releaseSay('Please choose an audio file for a single.',true);return;}
+    if(type==='music_video'&&!media.type.startsWith('video/')){releaseSay('Please choose a video file for a music video.',true);return;}
+    releaseSubmitButton.disabled=true;releaseSubmitButton.textContent='Uploading…';
+    try{
+      const mediaResult=await uploadReleaseFile(media,'releases');
+      const proofResult=await uploadReleaseFile(proof,'payment-proofs');
+      let coverResult=null;
+      if(cover) coverResult=await uploadReleaseFile(cover,'covers');
+      const row={
+        artist_id:dashboardUser.id,
+        title:document.getElementById('releaseTitle').value.trim(),
+        release_type:type,
+        category:document.getElementById('releaseCategory').value,
+        subgenre:document.getElementById('releaseSubgenre').value.trim()||null,
+        country:document.getElementById('releaseCountry').value.trim()||null,
+        province:document.getElementById('releaseProvince').value.trim()||null,
+        district:document.getElementById('releaseDistrict').value.trim()||null,
+        town:document.getElementById('releaseTown').value.trim()||null,
+        media_path:mediaResult.url,
+        cover_image_path:coverResult?.url||null,
+        upload_fee_kwacha:releaseFee(),
+        publication_status:'pending',
+        payment_reference:document.getElementById('releasePaymentReference').value.trim(),
+        payment_proof_path:proofResult.url,
+        payment_status:'pending',
+        view_count:0
+      };
+      const {error}=await window.zedwestSupabase.from('music_releases').insert(row);
+      if(error) throw error;
+      releaseForm.reset();
+      releaseFeeText.textContent='Upload fee: K30';
+      releaseSay('Upload submitted. Payment verification and admin approval are pending. Your release is not public yet.');
+      await loadArtistReleases();
+    }catch(error){
+      releaseSay('Upload failed: '+(error.message||'Unknown error')+'. If a file uploaded before the error, it may remain in storage; contact support before retrying.',true);
+    }finally{
+      releaseSubmitButton.disabled=false;releaseSubmitButton.textContent='Upload and submit for review';
+    }
+  });
+
+  window.refreshDashboard=refreshDashboard;window.saveArtistProfile=saveArtistProfile;window.loadAdminQueue=loadAdminQueue;window.setReleaseDecision=setReleaseDecision;
+
+
+document.getElementById('dashboardLogout').addEventListener('click', async function(){
+  this.disabled=true; this.textContent='Logging out…';
+  const {error}=await window.zedwestSupabase.auth.signOut();
+  if(error){dashSay('Log out failed: '+error.message,true);this.disabled=false;this.textContent='Log out';return;}
+  window.location.href='index.html';
+});
+(async function(){
+  if(!window.zedwestSupabase){dashSay('Supabase connection is unavailable.',true);return;}
+  const {data,error}=await window.zedwestSupabase.auth.getSession();
+  if(error||!data.session){window.location.replace('index.html#account');return;}
+  await refreshDashboard();
+})();
+</script>
+</body>
+</html>
