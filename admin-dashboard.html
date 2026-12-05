@@ -167,11 +167,164 @@ logoutButton.addEventListener("click",async()=>{
   window.location.reload();
 });
 
-document.getElementById("queueButton").addEventListener("click",()=>{
-  document.getElementById("reviewQueue").textContent =
-    "Release review queue will be connected in the next stage.";
-});
+function hasAdminPermission(permission){
+  return window.currentAdmin?.role === "master_admin" ||
+    window.currentAdmin?.permissions?.[permission] === true;
+}
 
+function escapeAdminHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+async function loadReviewQueue(){
+  const box = document.getElementById("reviewQueue");
+  box.textContent = "Loading releases...";
+
+  if(!hasAdminPermission("review_releases")){
+    box.textContent = "You do not have permission to review releases.";
+    return;
+  }
+
+  const {data,error} = await client
+    .from("music_releases")
+    .select("id,artist_id,title,release_type,category,publication_status,upload_fee_kwacha,payment_status,payment_reference,payment_proof_path,created_at")
+    .in("publication_status",["pending","approved"])
+    .order("created_at",{ascending:true});
+
+  if(error){
+    box.textContent = "Could not load releases: " + error.message;
+    return;
+  }
+
+  if(!data || !data.length){
+    box.textContent = "No releases awaiting review.";
+    return;
+  }
+
+  box.innerHTML = data.map(r=>{
+    const payment = r.payment_status || "pending";
+    const verified = payment === "verified";
+
+    return `
+      <div class="card">
+        <h3>${escapeAdminHTML(r.title)}</h3>
+        <p>Artist ID: ${escapeAdminHTML(r.artist_id)}</p>
+        <p>Type: ${escapeAdminHTML(r.release_type)}</p>
+        <p>Genre: ${escapeAdminHTML(r.category)}</p>
+        <p>Upload fee: K${escapeAdminHTML(r.upload_fee_kwacha)}</p>
+        <p>Payment reference: ${escapeAdminHTML(r.payment_reference)}</p>
+        <p>Payment: <strong>${escapeAdminHTML(payment)}</strong></p>
+        <p>Publication: ${escapeAdminHTML(r.publication_status)}</p>
+
+        ${r.payment_proof_path ? `
+          <p><a href="${escapeAdminHTML(r.payment_proof_path)}"
+          target="_blank" rel="noopener">View payment proof</a></p>
+        ` : ""}
+
+        ${!verified && hasAdminPermission("verify_payments") ? `
+          <button type="button"
+          onclick="verifyReleasePayment('${r.id}')">
+          Verify payment
+          </button>
+        ` : ""}
+
+        ${verified && hasAdminPermission("review_releases") ? `
+          <button type="button"
+          onclick="publishRelease('${r.id}')">
+          Publish release
+          </button>
+        ` : ""}
+
+        ${hasAdminPermission("review_releases") ? `
+          <button type="button"
+          onclick="rejectRelease('${r.id}')">
+          Reject release
+          </button>
+        ` : ""}
+      </div>
+    `;
+  }).join("");
+}
+
+async function verifyReleasePayment(id){
+  if(!hasAdminPermission("verify_payments")){
+    alert("You do not have payment verification permission.");
+    return;
+  }
+
+  if(!confirm("Confirm that this artist's payment has been received?")) return;
+
+  const {error} = await client
+    .from("music_releases")
+    .update({payment_status:"verified"})
+    .eq("id",id);
+
+  if(error){
+    alert("Payment verification failed: " + error.message);
+    return;
+  }
+
+  alert("Payment verified successfully.");
+  await loadReviewQueue();
+}
+
+async function publishRelease(id){
+  if(!hasAdminPermission("review_releases")) return;
+
+  const {data:release,error:checkError} = await client
+    .from("music_releases")
+    .select("payment_status")
+    .eq("id",id)
+    .single();
+
+  if(checkError || release?.payment_status !== "verified"){
+    alert("This release cannot be published until payment is verified.");
+    return;
+  }
+
+  if(!confirm("Publish this release for public listeners?")) return;
+
+  const {error} = await client
+    .from("music_releases")
+    .update({publication_status:"published"})
+    .eq("id",id);
+
+  if(error){
+    alert("Publishing failed: " + error.message);
+    return;
+  }
+
+  alert("Release published successfully.");
+  await loadReviewQueue();
+}
+
+async function rejectRelease(id){
+  if(!hasAdminPermission("review_releases")) return;
+  if(!confirm("Reject this release?")) return;
+
+  const {error} = await client
+    .from("music_releases")
+    .update({publication_status:"rejected"})
+    .eq("id",id);
+
+  if(error){
+    alert("Rejection failed: " + error.message);
+    return;
+  }
+
+  alert("Release rejected.");
+  await loadReviewQueue();
+}
+
+document.getElementById("queueButton")
+  .addEventListener("click",loadReviewQueue);
+
+window.verifyReleasePayment = verifyReleasePayment;
+window.publishRelease = publishRelease;
+window.rejectRelease = rejectRelease;
+  
 checkAdminAccess();
 </script>
 </body>
