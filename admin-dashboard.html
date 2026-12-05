@@ -1,1 +1,179 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101010">
+<title>ZEDWESTMUSIC — Admin Dashboard</title>
+<style>
+:root{--bg:#101010;--panel:#191919;--gold:#e8bd62;--text:#fff;--muted:#aaa;--line:#333}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;line-height:1.5}
+header{padding:18px 5%;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+header a{color:var(--gold);font-weight:bold;text-decoration:none}
+main{width:min(1100px,92%);margin:35px auto}
+h1{font-size:30px}
+h2{font-size:20px}
+p{color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
+button{background:var(--gold);color:#17120a;border:0;border-radius:9px;padding:12px 17px;font-weight:bold;cursor:pointer}
+input{width:100%;padding:13px;margin:7px 0 14px;background:#111;color:white;border:1px solid #444;border-radius:9px}
+.status{padding:12px;border-radius:9px;background:#211b10;color:var(--gold);margin:12px 0}
+.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.small{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+<a href="index.html">← ZEDWESTMUSIC.COM</a>
+<strong>MASTER ADMIN</strong>
+<button id="logoutButton" class="hidden">Log out</button>
+</header>
+
+<main>
+<section id="loginPanel" class="card">
+<h1>Administrator Login</h1>
+<p>Sign in with your authorized administrator account.</p>
+<form id="loginForm">
+<label>Email address</label>
+<input id="email" type="email" required>
+<label>Password</label>
+<input id="password" type="password" required>
+<button type="submit">Sign in</button>
+</form>
+<div id="loginMessage" class="status">Checking connection…</div>
+</section>
+
+<section id="adminPanel" class="hidden">
+<h1 id="welcomeTitle">Admin Dashboard</h1>
+<p id="roleDescription">Your administrator access and permissions.</p>
+<div id="adminMessage" class="status">Loading administrator account…</div>
+
+<div class="grid">
+<div class="card">
+<h2>Music & Videos</h2>
+<p>Review artist submissions and publishing status.</p>
+<button type="button" id="queueButton">Load review queue</button>
+<div id="reviewQueue"></div>
+</div>
+
+<div class="card">
+<h2>Payments</h2>
+<p>Payment verification and proof review will be connected here.</p>
+<div class="small">Secure payment review is being prepared.</div>
+</div>
+
+<div class="card">
+<h2>Artists & Users</h2>
+<p>Manage musicians and registered platform users.</p>
+<div class="small">User management will be connected here.</div>
+</div>
+
+<div class="card">
+<h2>Platform Statistics</h2>
+<p>Streams, downloads, users and engagement.</p>
+<div class="small">Analytics will be connected here.</div>
+</div>
+</div>
+
+<div id="masterPanel" class="card hidden">
+<h2>Master Admin Controls</h2>
+<p>Invite administrators, assign permissions and manage administrator accounts.</p>
+<p class="small">Secure email invitations and full or limited access will be connected through a server-side function. No administrator can grant themselves access.</p>
+<div id="adminMembers"></div>
+</div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const client = window.supabase.createClient(
+  "https://xclnkxwnqkwjdftlpdcy.supabase.co",
+  "sb_publishable_dVQpukdRvq6cYeQGdQAC_A_XFuZYk39"
+);
+
+const loginPanel = document.getElementById("loginPanel");
+const adminPanel = document.getElementById("adminPanel");
+const loginMessage = document.getElementById("loginMessage");
+const adminMessage = document.getElementById("adminMessage");
+const logoutButton = document.getElementById("logoutButton");
+
+async function checkAdminAccess(){
+  const {data:{user},error} = await client.auth.getUser();
+
+  if(error || !user){
+    loginPanel.classList.remove("hidden");
+    adminPanel.classList.add("hidden");
+    logoutButton.classList.add("hidden");
+    loginMessage.textContent = "Please sign in with your administrator account.";
+    return;
+  }
+
+  const {data:membership,error:memberError} = await client
+    .from("admin_members")
+    .select("role,permissions")
+    .eq("user_id",user.id)
+    .maybeSingle();
+
+  if(memberError || !membership){
+    await client.auth.signOut();
+    loginPanel.classList.remove("hidden");
+    adminPanel.classList.add("hidden");
+    loginMessage.textContent = "Access denied. This account is not an authorized administrator.";
+    return;
+  }
+
+  loginPanel.classList.add("hidden");
+  adminPanel.classList.remove("hidden");
+  logoutButton.classList.remove("hidden");
+
+  document.getElementById("welcomeTitle").textContent =
+    membership.role === "master_admin" ? "Master Admin Dashboard" : "Administrator Dashboard";
+
+  document.getElementById("roleDescription").textContent =
+    membership.role === "master_admin"
+    ? "You have Master Admin access."
+    : "Your access is controlled by your assigned permissions.";
+
+  document.getElementById("masterPanel").classList.toggle(
+    "hidden",membership.role !== "master_admin"
+  );
+
+  adminMessage.textContent = "Administrator access confirmed.";
+  window.currentAdmin = membership;
+}
+
+document.getElementById("loginForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  loginMessage.textContent = "Signing in…";
+
+  const {error} = await client.auth.signInWithPassword({
+    email:document.getElementById("email").value.trim(),
+    password:document.getElementById("password").value
+  });
+
+  if(error){
+    loginMessage.textContent = "Login failed: " + error.message;
+    return;
+  }
+
+  await checkAdminAccess();
+});
+
+logoutButton.addEventListener("click",async()=>{
+  await client.auth.signOut();
+  window.location.reload();
+});
+
+document.getElementById("queueButton").addEventListener("click",()=>{
+  document.getElementById("reviewQueue").textContent =
+    "Release review queue will be connected in the next stage.";
+});
+
+checkAdminAccess();
+</script>
+</body>
+  </html>
+  
