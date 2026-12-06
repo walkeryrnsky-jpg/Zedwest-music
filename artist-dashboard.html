@@ -1,474 +1,212 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101010">
 <title>ZEDWESTMUSIC.COM — Dashboard</title>
 <style>
-:root{--bg:#101010;--panel:#191919;--panel2:#222;--gold:#e8bd62;--text:#fff;--muted:#aaa;--line:#333}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.5}
-header{position:sticky;top:0;z-index:10;background:#101010;border-bottom:1px solid var(--line);padding:15px 4%}
-.header-inner{width:min(1150px,100%);margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
-a{color:var(--gold);text-decoration:none}
-main{width:min(1150px,92%);margin:28px auto}
-h1,h2,h3{line-height:1.2}
-h1{font-size:30px}h2{font-size:23px}h3{font-size:17px}
-p,.muted{color:var(--muted)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;margin:14px 0;min-width:0}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-input,textarea,select{width:100%;padding:12px;margin:5px 0 13px;background:#111;color:#fff;border:1px solid #444;border-radius:9px;font:inherit}
-textarea{min-height:100px;resize:vertical}
-label{font-size:13px;color:#ddd}
-button,.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--gold);color:#17120a;border:1px solid var(--gold);border-radius:9px;padding:11px 15px;font-weight:bold;cursor:pointer;font:inherit;font-size:13px;text-decoration:none}
-button:disabled{opacity:.55;cursor:not-allowed}
-button.secondary,.btn.secondary{background:transparent;color:var(--gold)}
-button.danger{background:#542622;border-color:#85433c;color:white}
-.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.status{display:none;padding:11px 13px;background:#211b10;border:1px solid #554629;border-radius:9px;color:#f1d28c;font-size:13px;margin:12px 0}
-.status.show{display:block}.status.error{background:#261615;border-color:#713b36;color:#ffaaa1}
-.hidden{display:none!important}
-.item{padding:13px;border:1px solid var(--line);border-radius:11px;background:#141414;margin:10px 0;overflow-wrap:anywhere}
-.item p{font-size:12px;margin:5px 0}
-.item button{margin:5px 5px 0 0}
-.small{font-size:12px;color:var(--muted)}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
-.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-hr{border:0;border-top:1px solid var(--line);margin:20px 0}
-.permission-label{display:flex;align-items:center;gap:8px;margin:9px 0}
-.permission-label input{width:auto;margin:0}
-@media(max-width:700px){.grid{grid-template-columns:1fr}h1{font-size:25px}.header-inner{flex-wrap:wrap}}
+:root{color-scheme:dark;--bg:#101010;--panel:#191919;--gold:#d8b45b;--muted:#aaa;--line:#383838}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f5f5;font:16px Arial,sans-serif}
+header{padding:22px 4%;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{color:var(--gold);font-weight:bold;text-decoration:none;font-size:20px}main{max-width:1100px;margin:28px auto;padding:0 16px}
+h1,h2,h3{margin-top:0}h1{font-size:26px}h2{font-size:21px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;margin:18px 0}
+.hidden{display:none!important}.muted,.small{color:var(--muted)}.small{font-size:13px}
+button,.button{background:var(--gold);color:#17130a;border:0;border-radius:9px;padding:12px 17px;font-weight:bold;cursor:pointer}
+button.secondary{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+button:disabled{opacity:.5;cursor:wait}
+input,textarea,select{width:100%;padding:12px;margin:7px 0 14px;background:#101010;color:white;border:1px solid #555;border-radius:8px}
+textarea{min-height:100px}label{display:block;color:#ddd;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row button{margin:4px 4px 4px 0}
+.status{padding:13px;border:1px solid #5a4a27;border-radius:10px;color:#f1d58e;background:#211d13;white-space:pre-wrap}
+.error{border-color:#8d3939;color:#ffb0b0;background:#291616}
+.item{padding:14px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+a{color:var(--gold)}.tabbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 </style>
 </head>
 <body>
 <header>
-  <div class="header-inner">
-    <a href="index.html"><strong>← ZEDWESTMUSIC.COM</strong></a>
-    <strong>Artist &amp; Admin Dashboard</strong>
-    <button class="secondary" id="dashboardLogout" type="button">Log out</button>
-  </div>
+<a class="brand" href="index.html">← ZEDWESTMUSIC.COM</a>
+<div class="row"><strong>Artist &amp; Admin Dashboard</strong><button id="logout" class="secondary">Log out</button></div>
 </header>
-
 <main>
-  <section id="loadingPanel" class="card">
-    <h2>Opening your dashboard…</h2>
-    <p id="dashboardMessage" class="status show" role="status" aria-live="polite">Checking your account…</p>
-  </section>
-
-  <section id="artistWorkspace" class="hidden">
-    <div class="section-title">
-      <div>
-        <h1 id="welcomeTitle">Your Dashboard</h1>
-        <p>Manage your artist profile and music releases.</p>
-      </div>
-      <button class="secondary" id="refreshArtistButton" type="button">Refresh</button>
-    </div>
-    <p id="artistMessage" class="status" role="status" aria-live="polite"></p>
-
-    <div class="grid">
-      <div class="card">
-        <h3>Artist profile</h3>
-        <label for="dashStageName">Stage name</label>
-        <input id="dashStageName" maxlength="80">
-        <label for="dashBio">Biography</label>
-        <textarea id="dashBio" maxlength="2000" placeholder="Tell listeners about yourself"></textarea>
-        <label for="dashCountry">Country</label>
-        <input id="dashCountry">
-        <label for="dashProvince">Province</label>
-        <input id="dashProvince">
-        <label for="dashDistrict">District</label>
-        <input id="dashDistrict">
-        <label for="dashTown">Town / city</label>
-        <input id="dashTown">
-        <button id="saveArtistProfile" type="button">Save profile</button>
-      </div>
-
-      <div class="card">
-        <h3>My releases</h3>
-        <div id="artistReleaseList"><p class="muted">Loading releases…</p></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Upload music or video</h2>
-      <p class="small">Your submission will be reviewed. It will not appear publicly until payment is verified and an administrator approves it.</p>
-      <form id="releaseUploadForm">
-        <label for="releaseTitle">Song / release title</label>
-        <input id="releaseTitle" maxlength="160" required placeholder="Enter the title">
-
-        <label for="releaseType">Release type</label>
-        <select id="releaseType" required>
-          <option value="single">Single audio — K30</option>
-          <option value="music_video">Music video — K60</option>
-        </select>
-
-        <label for="releaseCategory">Genre / category</label>
-        <select id="releaseCategory" required>
-          <option value="">Choose a genre</option>
-          <option>Afrobeats</option><option>Afro-pop</option><option>Hip-hop</option>
-          <option>Rap</option><option>R&amp;B</option><option>Gospel</option>
-          <option>Dancehall</option><option>Kalindula</option><option>Traditional</option>
-          <option>Pop</option><option>Reggae</option><option>Other</option>
-        </select>
-
-        <label for="releaseSubgenre">Subgenre (optional)</label>
-        <input id="releaseSubgenre" maxlength="100">
-
-        <label for="releaseCountry">Country</label>
-        <input id="releaseCountry" maxlength="100" value="Zambia" required>
-
-        <label for="releaseProvince">Province</label>
-        <input id="releaseProvince" maxlength="100" required>
-
-        <label for="releaseDistrict">District</label>
-        <input id="releaseDistrict" maxlength="100" required>
-
-        <label for="releaseTown">Town / city</label>
-        <input id="releaseTown" maxlength="100">
-
-        <label for="releaseMedia">Audio / video file (max 100 MB)</label>
-        <input id="releaseMedia" type="file" accept="audio/*,video/*" required>
-
-        <label for="releaseCover">Cover image (optional)</label>
-        <input id="releaseCover" type="file" accept="image/*">
-
-        <label for="releasePaymentReference">Payment reference</label>
-        <input id="releasePaymentReference" maxlength="120" required>
-
-        <label for="releasePaymentProof">Payment proof (image or PDF)</label>
-        <input id="releasePaymentProof" type="file" accept="image/*,.pdf,application/pdf" required>
-
-        <p id="releaseFeeText" class="small">Upload fee: K30</p>
-        <button id="submitReleaseButton" type="submit">Upload and submit for review</button>
-        <p id="releaseUploadMessage" class="status" role="status" aria-live="polite"></p>
-      </form>
-    </div>
-  </section>
-
-  <!-- ADMIN WORKSPACE: only displayed after membership is confirmed -->
-  <section id="adminWorkspace" class="hidden">
-    <div class="section-title">
-      <div>
-        <h1 id="adminWelcomeTitle">Administration</h1>
-        <p id="adminRoleDescription">Manage the platform.</p>
-      </div>
-      <span id="adminRoleLabel" class="small"></span>
-    </div>
-    <p id="adminMessage" class="status" role="status" aria-live="polite"></p>
-
-    <div class="tabs">
-      <button type="button" data-admin-tab="reviews">Music &amp; Videos</button>
-      <button type="button" data-admin-tab="artists">Artists</button>
-      <button type="button" data-admin-tab="users">Users</button>
-      <button type="button" data-admin-tab="payments">Payments</button>
-      <button type="button" data-admin-tab="master" id="masterTabButton" class="hidden">Master Admin</button>
-    </div>
-
-    <section id="adminReviews" class="card">
-      <div class="section-title">
-        <h2>Music &amp; Video Review Queue</h2>
-        <button id="loadReviewQueueButton" type="button">Load review queue</button>
-      </div>
-      <div id="reviewQueue"></div>
-    </section>
-
-    <section id="adminArtists" class="card hidden">
-      <div class="section-title">
-        <h2>Artists</h2>
-        <button id="loadArtistsButton" type="button">Load artists</button>
-      </div>
-      <input id="artistSearch" type="search" placeholder="Search artists">
-      <div id="artistResults"></div>
-    </section>
-
-    <section id="adminUsers" class="card hidden">
-      <div class="section-title">
-        <h2>Registered Users</h2>
-        <button id="loadUsersButton" type="button">Load users</button>
-      </div>
-      <input id="userSearch" type="search" placeholder="Search users">
-      <div id="userResults"></div>
-    </section>
-
-    <section id="adminPayments" class="card hidden">
-      <h2>Payment Verification</h2>
-      <p>Payment verification is included in the release review queue. Open Music &amp; Videos to view payment references and proof files.</p>
-      <button type="button" id="openReviewFromPayments">Open review queue</button>
-    </section>
-
-    <section id="adminMaster" class="card hidden">
-      <h2>Master Admin Controls</h2>
-      <p>Only the Master Admin can invite and manage additional administrators.</p>
-      <hr>
-      <h3>Invite an administrator</h3>
-      <label for="newAdminEmail">Administrator email</label>
-      <input id="newAdminEmail" type="email" placeholder="Enter email address">
-
-      <label class="permission-label"><input type="checkbox" id="adminFullAccess"> Full administrator access</label>
-      <label class="permission-label"><input type="checkbox" id="adminReviewPermission"> Review and publish releases</label>
-      <label class="permission-label"><input type="checkbox" id="adminPaymentPermission"> Verify payments</label>
-
-      <button id="inviteAdminButton" type="button">Send administrator invitation</button>
-      <p id="inviteAdminMessage" class="status" role="status" aria-live="polite"></p>
-      <hr>
-      <div class="section-title">
-        <h3>Existing administrators</h3>
-        <button id="loadAdminMembersButton" class="secondary" type="button">Refresh list</button>
-      </div>
-      <div id="adminMembersList"></div>
-      <p class="small">Administrator invitations are processed by the secure invite-admin server function. Admin account changes must not be performed directly from the browser.</p>
-    </section>
-  </section>
+<section id="loading" class="card"><h1>Opening your dashboard…</h1><p id="message" class="status">Connecting to your account…</p></section>
+<section id="artist" class="hidden">
+<h1 id="artistWelcome">Artist Dashboard</h1>
+<div class="card">
+<h2>Artist profile</h2>
+<label>Stage name<input id="stageName"></label>
+<label>Biography<textarea id="bio"></textarea></label>
+<div class="grid">
+<label>Country<input id="country"></label><label>Province<input id="province"></label>
+<label>District<input id="district"></label><label>Town<input id="town"></label>
+</div>
+<button id="saveProfile">Save profile</button><p id="profileMessage" class="small"></p>
+</div>
+<div class="card">
+<h2>Upload music or video</h2>
+<form id="uploadForm">
+<label>Release title<input id="releaseTitle" required></label>
+<div class="grid">
+<label>Release type<select id="releaseType"><option value="single">Single (audio)</option><option value="music_video">Music video</option></select></label>
+<label>Category<select id="category"><option>Music</option><option>Gospel</option><option>Hip-Hop</option><option>Afrobeats</option><option>Other</option></select></label>
+</div>
+<label>Audio/video file<input id="media" type="file" accept="audio/*,video/*" required></label>
+<label>Cover image (optional)<input id="cover" type="file" accept="image/*"></label>
+<label>Payment reference<input id="paymentReference" required></label>
+<label>Payment proof image/PDF<input id="paymentProof" type="file" accept="image/*,.pdf" required></label>
+<button id="uploadButton" type="submit">Submit release</button>
+<p id="uploadMessage" class="small"></p>
+</form>
+<p class="small">Maximum media size: 100 MB. Your release will remain pending review until approved.</p>
+</div>
+<div class="card"><div class="row"><h2>Your releases</h2><button id="refreshArtist" class="secondary">Refresh</button></div><div id="releaseList">Loading releases…</div></div>
+</section>
+<section id="admin" class="hidden">
+<h1 id="adminTitle">Administrator Workspace</h1>
+<p id="adminDescription" class="muted"></p>
+<div class="tabbar">
+<button data-tab="review">Music &amp; Videos</button><button data-tab="artists" class="secondary">Artists</button>
+<button data-tab="users" class="secondary">Users</button><button data-tab="payments" class="secondary">Payments</button>
+<button data-tab="admins" class="secondary hidden" id="adminsTab">Master Admin</button>
+</div>
+<div class="card" id="reviewPanel"><h2>Release review queue</h2><div id="reviewList">Loading…</div></div>
+<div class="card hidden" id="artistsPanel"><h2>Artists</h2><div id="artistsList">Loading…</div></div>
+<div class="card hidden" id="usersPanel"><h2>Users</h2><div id="usersList">Loading…</div></div>
+<div class="card hidden" id="paymentsPanel"><h2>Payment verification</h2><div id="paymentsList">Loading…</div></div>
+<div class="card hidden" id="adminsPanel"><h2>Administrator accounts</h2><p class="small">Invite and manage administrator access through the secure server function.</p>
+<label>New administrator email<input id="newAdminEmail" type="email"></label>
+<button id="inviteAdmin">Invite administrator</button><p id="inviteMessage" class="small"></p><div id="adminMembers"></div></div>
+</section>
 </main>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-(function(){
-  const projectUrl="https://xclnkxwnqkwjdftlpdcy.supabase.co";
-  const publishableKey="sb_publishable_dVQpukdRvq6cYeQGdQAC_A_XFuZYk39";
-  if(!window.supabase || !window.supabase.createClient){
-    document.getElementById("dashboardMessage").textContent="Supabase library did not load. Check your internet connection.";
-    return;
-  }
-  window.zedwestSupabase=window.supabase.createClient(projectUrl,publishableKey);
-})();
-
-const client=()=>window.zedwestSupabase;
-let dashboardUser=null;
-let dashboardAdmin=null;
-let artistRecords=[];
-let userRecords=[];
-
+(() => {
+"use strict";
+const URL="https://xclnkxwnqkwjdftlpdcy.supabase.co";
+const KEY="sb_publishable_dVQpukdRvq6cYeQGdQAC_A_XFuZYk39";
 const $=id=>document.getElementById(id);
-
-function safe(value){
-  return String(value??"").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
+let db,user,admin=null;
+const msg=(id,text,error=false)=>{const e=$(id);if(e){e.textContent=text;e.classList.toggle("error",!!error)}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const show=(id)=>$(id).classList.remove("hidden");
+const hide=(id)=>$(id).classList.add("hidden");
+function permission(p){return !!admin&&(admin.role==="master_admin"||admin.permissions?.all===true||admin.permissions?.[p]===true)}
+async function run(label,fn){try{return await fn()}catch(e){console.error(label,e);msg("message",label+": "+(e.message||e),true);throw e}}
+async function init(){
+ try{
+  if(!window.supabase?.createClient)throw new Error("Supabase library did not load. Check your internet connection and refresh.");
+  db=window.supabase.createClient(URL,KEY);window.zedwestSupabase=db;
+  const {data,error}=await db.auth.getSession();if(error)throw error;
+  if(!data.session){location.replace("index.html#account");return}
+  const {data:u,error:ue}=await db.auth.getUser();if(ue)throw ue;if(!u.user)throw new Error("Your session could not be verified.");
+  user=u.user;
+  msg("message","Checking your account permissions…");
+  const {data:m,error:me}=await db.from("admin_members").select("role,permissions").eq("user_id",user.id).maybeSingle();
+  if(me && me.code!=="PGRST116")console.warn("Admin membership lookup:",me.message);
+  admin=m||null;
+  hide("loading");
+  if(admin){show("admin");$("adminTitle").textContent=admin.role==="master_admin"?"Master Admin Dashboard":"Administrator Dashboard";$("adminDescription").textContent="Signed in as "+esc(user.email||"administrator");
+   if(admin.role==="master_admin")show("adminsTab");
+   await loadAdmin();
+  }else{show("artist");$("artistWelcome").textContent="Welcome, "+(user.user_metadata?.stage_name||user.email||"Artist");await loadArtist()}
+ }catch(e){console.error(e);show("loading");msg("message","Dashboard could not load: "+(e.message||String(e))+". Please refresh. If this continues, send this message to support.",true)}
 }
-function showStatus(id,message,isError=false){
-  const el=$(id);
-  el.textContent=message;
-  el.classList.add("show");
-  el.classList.toggle("error",!!isError);
+async function loadArtist(){
+ const {data:p,error}=await db.from("artist_profiles").select("id,stage_name,bio,country,province,district,town").eq("id",user.id).maybeSingle();
+ if(error)msg("profileMessage","Profile read issue: "+error.message,true);
+ if(p){$("stageName").value=p.stage_name||"";$("bio").value=p.bio||"";$("country").value=p.country||"";$("province").value=p.province||"";$("district").value=p.district||"";$("town").value=p.town||""}
+ await loadReleases();
 }
-function hasPermission(permission){
-  return !!dashboardAdmin && (
-    dashboardAdmin.role==="master_admin" ||
-    dashboardAdmin.permissions?.all===true ||
-    dashboardAdmin.permissions?.[permission]===true
-  );
+async function loadReleases(){
+ const box=$("releaseList");box.textContent="Loading…";
+ const {data,error}=await db.from("music_releases").select("id,title,release_type,publication_status,payment_status,created_at").eq("artist_id",user.id).order("created_at",{ascending:false});
+ if(error){box.textContent="Could not load releases: "+error.message;return}
+ box.innerHTML=(data||[]).map(r=>`<div class="item"><strong>${esc(r.title)}</strong><p class="small">${esc(r.release_type)} · ${esc(r.publication_status||"pending")} · Payment: ${esc(r.payment_status||"pending")}</p></div>`).join("")||"You have not submitted any releases yet.";
 }
-function isMaster(){
-  return dashboardAdmin?.role==="master_admin";
-}
-function showAdminTab(name){
-  const sections={
-    reviews:"adminReviews",
-    artists:"adminArtists",
-    users:"adminUsers",
-    payments:"adminPayments",
-    master:"adminMaster"
-  };
-  Object.entries(sections).forEach(([key,id])=>{
-    $(id).classList.toggle("hidden",key!==name);
-  });
-}
-document.querySelectorAll("[data-admin-tab]").forEach(button=>{
-  button.addEventListener("click",()=>showAdminTab(button.dataset.adminTab));
+$("saveProfile").addEventListener("click",async()=>{
+ const row={id:user.id,stage_name:$("stageName").value.trim(),bio:$("bio").value.trim(),country:$("country").value.trim()||null,province:$("province").value.trim()||null,district:$("district").value.trim()||null,town:$("town").value.trim()||null};
+ if(!row.stage_name){msg("profileMessage","Please enter your stage name.",true);return}
+ const {error}=await db.from("artist_profiles").upsert(row,{onConflict:"id"});msg("profileMessage",error?"Could not save: "+error.message:"Artist profile saved.",!!error);
 });
-
-async function startDashboard(){
-  if(!client()){
-    $("loadingPanel").classList.remove("hidden");
-    showStatus("dashboardMessage","Supabase connection is unavailable.",true);
-    return;
-  }
-
-  const {data,error}=await client().auth.getSession();
-  if(error || !data.session){
-    window.location.replace("index.html#account");
-    return;
-  }
-
-  const {data:userData,error:userError}=await client().auth.getUser();
-  if(userError || !userData.user){
-    window.location.replace("index.html#account");
-    return;
-  }
-
-  dashboardUser=userData.user;
-  $("loadingPanel").classList.add("hidden");
-
-  const {data:membership,error:membershipError}=await client()
-    .from("admin_members")
-    .select("role,permissions")
-    .eq("user_id",dashboardUser.id)
-    .maybeSingle();
-
-  if(!membershipError && membership){
-    dashboardAdmin=membership;
-    $("adminWorkspace").classList.remove("hidden");
-    $("artistWorkspace").classList.add("hidden");
-    $("adminWelcomeTitle").textContent=isMaster()?"Master Admin Dashboard":"Administrator Dashboard";
-    $("adminRoleDescription").textContent=isMaster()
-      ?"You have Master Admin access to platform administration."
-      :"Your administrator access is controlled by your assigned permissions.";
-    $("adminRoleLabel").textContent=isMaster()?"MASTER ADMIN":"ADMIN";
-    $("masterTabButton").classList.toggle("hidden",!isMaster());
-
-    // Show only tools allowed by the administrator's assigned permissions.
-    if(!hasPermission("review_releases")){
-      $("adminReviews").innerHTML="<h2>Music &amp; Videos</h2><p>You do not have permission to review releases.</p>";
-    }
-    if(!hasPermission("verify_payments")){
-      $("adminPayments").innerHTML="<h2>Payments</h2><p>You do not have permission to verify payments.</p>";
-    }
-    if(isMaster()) await loadAdminMembers();
-    showAdminTab("reviews");
-    showStatus("adminMessage","Administrator access confirmed.");
-  }else{
-    dashboardAdmin=null;
-    $("artistWorkspace").classList.remove("hidden");
-    $("adminWorkspace").classList.add("hidden");
-    await loadArtistDashboard();
-  }
+$("refreshArtist").addEventListener("click",loadReleases);
+async function uploadFile(file,bucket){
+ const path=user.id+"/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const {error}=await db.storage.from(bucket).upload(path,file,{upsert:false});
+ if(error)throw error;return path;
 }
-
-async function loadArtistDashboard(){
-  $("welcomeTitle").textContent="Welcome, "+(dashboardUser.user_metadata?.stage_name||dashboardUser.email||"Artist");
-  const {data:profile,error}=await client()
-    .from("artist_profiles")
-    .select("id,stage_name,bio,country,province,district,town,verification_status")
-    .eq("id",dashboardUser.id)
-    .maybeSingle();
-
-  if(error){
-    showStatus("artistMessage","Could not load artist profile: "+error.message,true);
-  }else if(profile){
-    $("dashStageName").value=profile.stage_name||"";
-    $("dashBio").value=profile.bio||"";
-    $("dashCountry").value=profile.country||"";
-    $("dashProvince").value=profile.province||"";
-    $("dashDistrict").value=profile.district||"";
-    $("dashTown").value=profile.town||"";
-    showStatus("artistMessage","Artist profile loaded.");
-  }else{
-    $("dashStageName").value=dashboardUser.user_metadata?.stage_name||"";
-    showStatus("artistMessage","Your artist profile is not created yet. Complete the form and save it.");
-  }
-  await loadArtistReleases();
+$("uploadForm").addEventListener("submit",async ev=>{
+ ev.preventDefault();const b=$("uploadButton");b.disabled=true;b.textContent="Uploading…";
+ try{
+  const media=$("media").files[0],proof=$("paymentProof").files[0],cover=$("cover").files[0];
+  if(!media||!proof)throw new Error("Choose your media file and payment proof.");
+  if(media.size>100*1024*1024)throw new Error("Media file exceeds 100 MB.");
+  if(proof.size>10*1024*1024||(cover&&cover.size>10*1024*1024))throw new Error("Proof and cover files must be 10 MB or smaller.");
+  const type=$("releaseType").value;
+  if(type==="single"&&!media.type.startsWith("audio/"))throw new Error("Choose an audio file for a single.");
+  if(type==="music_video"&&!media.type.startsWith("video/"))throw new Error("Choose a video file for a music video.");
+  const mediaPath=await uploadFile(media,"releases"),proofPath=await uploadFile(proof,"payment-proofs");
+  const coverPath=cover?await uploadFile(cover,"covers"):null;
+  const row={artist_id:user.id,title:$("releaseTitle").value.trim(),release_type:type,category:$("category").value,media_path:mediaPath,payment_reference:$("paymentReference").value.trim(),payment_proof_path:proofPath,cover_path:coverPath,payment_status:"pending",publication_status:"pending"};
+  const {error}=await db.from("music_releases").insert(row);if(error)throw error;
+  msg("uploadMessage","Release submitted successfully. It is awaiting review.");$("uploadForm").reset();await loadReleases();
+ }catch(e){msg("uploadMessage","Upload failed: "+(e.message||e),true)}finally{b.disabled=false;b.textContent="Submit release"}
+});
+function setTab(tab){["review","artists","users","payments","admins"].forEach(x=>{const p=$(x+"Panel");if(p)p.classList.toggle("hidden",x!==tab)})}
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
+async function loadAdmin(){
+ await loadReviews();if(admin.role==="master_admin"){await loadArtists();await loadUsers();await loadAdminMembers()}
+ if(permission("verify_payments"))await loadPayments();
 }
-
-async function saveArtistProfile(){
-  if(!dashboardUser)return;
-  const row={
-    id:dashboardUser.id,
-    stage_name:$("dashStageName").value.trim(),
-    bio:$("dashBio").value.trim(),
-    country:$("dashCountry").value.trim()||null,
-    province:$("dashProvince").value.trim()||null,
-    district:$("dashDistrict").value.trim()||null,
-    town:$("dashTown").value.trim()||null
-  };
-  if(!row.stage_name){
-    showStatus("artistMessage","Please enter your stage name.",true);
-    return;
-  }
-  const {error}=await client().from("artist_profiles").upsert(row,{onConflict:"id"});
-  if(error)showStatus("artistMessage","Profile could not be saved: "+error.message,true);
-  else showStatus("artistMessage","Artist profile saved successfully.");
+async function loadReviews(){
+ const box=$("reviewList");if(!permission("review_releases")){box.textContent="You do not have permission to review releases.";return}
+ const {data,error}=await db.from("music_releases").select("id,title,release_type,publication_status,payment_status,artist_id,created_at").order("created_at",{ascending:false}).limit(100);
+ if(error){box.textContent="Could not load releases: "+error.message;return}
+ box.innerHTML=(data||[]).map(r=>`<div class="item"><strong>${esc(r.title)}</strong><p class="small">${esc(r.release_type)} · ${esc(r.publication_status)} · Payment: ${esc(r.payment_status)}</p><div class="row"><button data-publish="${esc(r.id)}">Publish</button><button class="secondary" data-reject="${esc(r.id)}">Reject</button></div></div>`).join("")||"No releases found.";
+ box.querySelectorAll("[data-publish]").forEach(b=>b.onclick=()=>reviewRelease(b.dataset.publish,"published"));
+ box.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>reviewRelease(b.dataset.reject,"rejected"));
 }
-$("saveArtistProfile").addEventListener("click",saveArtistProfile);
-$("refreshArtistButton").addEventListener("click",loadArtistDashboard);
-
-async function loadArtistReleases(){
-  const box=$("artistReleaseList");
-  const {data,error}=await client().from("music_releases")
-    .select("id,title,release_type,category,publication_status,upload_fee_kwacha,payment_status,created_at,view_count")
-    .eq("artist_id",dashboardUser.id)
-    .order("created_at",{ascending:false});
-  if(error){
-    box.innerHTML="<p>Could not load releases: "+safe(error.message)+"</p>";
-    return;
-  }
-  if(!data?.length){
-    box.innerHTML="<p class='muted'>You have not submitted any releases yet.</p>";
-    return;
-  }
-  box.innerHTML=data.map(r=>`
-    <div class="item">
-      <strong>${safe(r.title)}</strong>
-      <p>${safe(r.release_type)} · ${safe(r.category)} · K${safe(r.upload_fee_kwacha??0)}</p>
-      <p>Publication: ${safe(r.publication_status)} · Payment: ${safe(r.payment_status||"pending")}</p>
-      <p>${Number(r.view_count||0).toLocaleString()} views</p>
-    </div>`).join("");
+async function reviewRelease(id,status){
+ if(!permission("review_releases"))return;
+ if(status==="published"){
+  const {data,error}=await db.from("music_releases").select("payment_status").eq("id",id).single();
+  if(error){alert(error.message);return}if(data.payment_status!=="verified"){alert("Verify payment before publishing this release.");return}
+ }
+ const {error}=await db.from("music_releases").update({publication_status:status}).eq("id",id);
+ if(error)alert("Update failed: "+error.message);else await loadReviews();
 }
-
-const releaseType=$("releaseType");
-function releaseFee(){return releaseType.value==="music_video"?60:30;}
-releaseType.addEventListener("change",()=>{$("releaseFeeText").textContent="Upload fee: K"+releaseFee();});
-
-async function uploadReleaseFile(file,folder){
-  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-  const path=dashboardUser.id+"/"+folder+"/"+Date.now()+"_"+safeName;
-  const {error}=await client().storage.from("music-media").upload(path,file,{
-    upsert:false,contentType:file.type||undefined
-  });
-  if(error)throw error;
-  const {data}=client().storage.from("music-media").getPublicUrl(path);
-  return {path,url:data.publicUrl};
+async function loadPayments(){
+ const box=$("paymentsList");if(!permission("verify_payments")){box.textContent="You do not have permission to verify payments.";return}
+ const {data,error}=await db.from("music_releases").select("id,title,payment_reference,payment_status").order("created_at",{ascending:false}).limit(100);
+ if(error){box.textContent=error.message;return}
+ box.innerHTML=(data||[]).map(r=>`<div class="item"><strong>${esc(r.title)}</strong><p class="small">Reference: ${esc(r.payment_reference)} · ${esc(r.payment_status)}</p><button data-verify="${esc(r.id)}">Mark verified</button></div>`).join("")||"No payments found.";
+ box.querySelectorAll("[data-verify]").forEach(b=>b.onclick=async()=>{const {error}=await db.from("music_releases").update({payment_status:"verified"}).eq("id",b.dataset.verify);if(error)alert(error.message);else loadPayments()});
 }
-
-$("releaseUploadForm").addEventListener("submit",async event=>{
-  event.preventDefault();
-  if(!dashboardUser){
-    showStatus("releaseUploadMessage","Please sign in before uploading.",true);
-    return;
-  }
-  const media=$("releaseMedia").files[0];
-  const proof=$("releasePaymentProof").files[0];
-  const cover=$("releaseCover").files[0];
-
-  if(!media||!proof){
-    showStatus("releaseUploadMessage","Choose your media file and payment proof.",true);
-    return;
-  }
-  if(media.size>100*1024*1024){
-    showStatus("releaseUploadMessage","Your media file is larger than 100 MB.",true);
-    return;
-  }
-  if(proof.size>10*1024*1024 || (cover&&cover.size>10*1024*1024)){
-    showStatus("releaseUploadMessage","Payment proof and cover images must be 10 MB or smaller.",true);
-    return;
-  }
-  if(releaseType.value==="single"&&!media.type.startsWith("audio/")){
-    showStatus("releaseUploadMessage","Please choose an audio file for a single.",true);
-    return;
-  }
-  if(releaseType.value==="music_video"&&!media.type.startsWith("video/")){
-    showStatus("releaseUploadMessage","Please choose a video file for a music video.",true);
-    return;
-  }
-
-  const button=$("submitReleaseButton");
-  button.disabled=true;
-  button.textContent="Uploading…";
-  try{
-    const mediaResult=await uploadReleaseFile(media,"releases");
-    const proofResult=await uploadReleaseFile(proof,"payment-proofs");
-    let coverResult=null;
-    if(cover)coverResult=await uploadReleaseFile(cover,"covers");
-
-    const row={
-      artist_id:dashboardUser.id,
-      title:$("releaseTitle").value.trim(),
-      release_type:releaseType.value,
-      category:$("releaseCategory").value,
-      subgenre:$("releaseSubgenre").value.trim()||null,
-      country:$("releaseCountry").value.trim()||null,
-      province:$("releaseProvince").value.trim()||null,
-      district:$("releaseDistrict").value.trim()||null,
-      town:$("releaseTown").value.trim()||null,
-      me
+async function loadArtists(){
+ const {data,error}=await db.from("artist_profiles").select("id,stage_name,country,verification_status").order("stage_name").limit(200);
+ $("artistsList").textContent=error?"Could not load artists: "+error.message:(data||[]).map(a=>`${a.stage_name||"Unnamed artist"} · ${a.country||""} · ${a.verification_status||"unverified"}`).join("\n")||"No artists found.";
+}
+async function loadUsers(){
+ const {data,error}=await db.from("profiles").select("id,display_name,username,account_type,country,created_at").order("created_at",{ascending:false}).limit(200);
+ $("usersList").textContent=error?"Could not load users: "+error.message:(data||[]).map(u=>`${u.display_name||u.username||u.id} · ${u.account_type||"user"} · ${u.country||""}`).join("\n")||"No users found.";
+}
+async function loadAdminMembers(){
+ if(admin.role!=="master_admin")return;
+ const {data,error}=await db.from("admin_members").select("user_id,role,permissions");
+ $("adminMembers").textContent=error?"Could not load admins: "+error.message:(data||[]).map(a=>a.user_id+" · "+a.role).join("\n")||"No administrator accounts found.";
+}
+$("inviteAdmin").addEventListener("click",async()=>{
+ if(admin?.role!=="master_admin")return;
+ const email=$("newAdminEmail").value.trim();if(!email){msg("inviteMessage","Enter an email address.",true);return}
+ const {data,error}=await db.functions.invoke("invite-admin",{body:{email,permissions:{all:true}}});
+ msg("inviteMessage",error?"Invitation failed: "+error.message:"Invitation request sent.",!!error);if(!error)loadAdminMembers();
+});
+$("logout").addEventListener("click",async()=>{if(db)await db.auth.signOut();location.replace("index.html")});
+dbSafeStart();
+function dbSafeStart(){init()}
+})();
+</script>
+</body>
+</html>
