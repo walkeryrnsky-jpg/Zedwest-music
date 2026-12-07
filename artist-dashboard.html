@@ -188,7 +188,6 @@ paymentProofPathValue=proofPath;
 
    const row={artist_id:user.id,title:$("releaseTitle").value.trim(),release_type:type,category:$("category").value,subgenre:$("subgenre").value.trim()||null,country:$("releaseCountry").value.trim()||null,province:$("releaseProvince").value.trim()||null,district:$("releaseDistrict").value.trim()||null,town_city:$("releaseTown").value.trim()||null,town:$("releaseTown").value.trim()||null,media_path:mediaPathValue,cover_image_path:coverPathValue,payment_proof_path:paymentProofPathValue,publication_status:"pending",view_count:0,upload_fee_kwacha:Number($("uploadFee").value),payment_reference:$("paymentReference").value.trim(),payment_status:"pending"};
 const {error}=await db.from("music_releases").insert(row);if(error)throw error;
- const {error}=await db.from("music_releases").insert(row);if(error)throw error;
  status("uploadStatus","Upload submitted. Your release is pending payment verification and review.","ok");$("uploadForm").reset();await loadMyReleases();showPage("releasesPage");
  }catch(e){status("uploadStatus","Upload failed: "+(e.message||String(e)),"error")}
  finally{btn.disabled=false;btn.textContent="Upload and submit for review"}
