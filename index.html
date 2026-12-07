@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#101010" />
   <meta name="description" content="Discover, stream and download music and videos on ZEDWESTMUSIC.COM." />
   <title>ZEDWESTMUSIC.COM — Discover Music</title>
+  <meta name="zedwest-home-version" content="2026-12-07-categories-trending-views-comments">
   <style>
     :root{--bg:#101010;--surface:#191919;--surface2:#222;--text:#f7f7f7;--muted:#aaa;--accent:#e8bd62;--line:#333;--radius:18px}
     *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.5}
@@ -17,7 +18,7 @@
     section{padding:38px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:18px}.section-head h2{margin:0;font-size:25px}.section-head p{margin:4px 0 0;color:var(--muted);font-size:13px}.see{color:var(--accent);font-size:13px}
     .searchbar{display:flex;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:26px}.searchbar input{background:transparent;border:0;outline:0;color:white;width:100%}
     .genres{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}.genre{padding:19px 10px;border-radius:15px;background:linear-gradient(145deg,#292319,#1b1b1b);border:1px solid #3a3327;text-align:center;font-weight:800;font-size:13px}.genre span{display:block;font-size:25px;margin-bottom:7px}
-    .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.music-card{background:var(--surface);border:1px solid var(--line);border-radius:17px;overflow:hidden}.cover{height:155px;background:linear-gradient(135deg,#4b3518,#171717 65%);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:38px;position:relative}.cover.video{background:linear-gradient(135deg,#17394a,#171717 70%)}.tag{position:absolute;left:10px;top:10px;background:#111d;color:var(--accent);border:1px solid #80632e;padding:4px 8px;border-radius:20px;font-size:10px}.card-body{padding:13px}.card-body h3{font-size:15px;margin:0 0 3px}.sub{color:var(--muted);font-size:12px}.stats{display:flex;gap:12px;color:var(--muted);font-size:11px;margin-top:10px}.card-actions{display:flex;gap:8px;margin-top:13px}.card-actions button{flex:1;border:1px solid var(--line);border-radius:9px;background:#252525;color:#eee;padding:8px;font-size:11px;cursor:pointer}
+    .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.category-section{padding:18px 0 6px;border-top:1px solid var(--line);margin-top:12px}.category-section h3{margin:0 0 13px;font-size:19px;color:var(--accent)}.category-empty{color:var(--muted);font-size:13px}.music-card{background:var(--surface);border:1px solid var(--line);border-radius:17px;overflow:hidden}.cover{height:155px;background:linear-gradient(135deg,#4b3518,#171717 65%);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:38px;position:relative}.cover.video{background:linear-gradient(135deg,#17394a,#171717 70%)}.tag{position:absolute;left:10px;top:10px;background:#111d;color:var(--accent);border:1px solid #80632e;padding:4px 8px;border-radius:20px;font-size:10px}.card-body{padding:13px}.card-body h3{font-size:15px;margin:0 0 3px}.sub{color:var(--muted);font-size:12px}.stats{display:flex;gap:12px;color:var(--muted);font-size:11px;margin-top:10px}.card-actions{display:flex;gap:8px;margin-top:13px}.card-actions button{flex:1;border:1px solid var(--line);border-radius:9px;background:#252525;color:#eee;padding:8px;font-size:11px;cursor:pointer}
     .artist-box{display:flex;align-items:center;gap:15px;background:var(--surface);border:1px solid var(--line);padding:13px;border-radius:14px}.avatar{width:55px;height:55px;border-radius:50%;background:#3c3020;display:grid;place-items:center;color:var(--accent);font-size:22px}.artist-box .sub{flex:1}.verified{color:#3195ff;font-weight:bold}
     .upload-cta{background:linear-gradient(110deg,#302513,#191919);border:1px solid #594728;border-radius:22px;padding:27px;display:flex;justify-content:space-between;align-items:center;gap:20px}.upload-cta h2{margin:0 0 5px}.upload-cta p{margin:0;color:#c0b8aa;font-size:13px}
     .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.contact{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:18px}.contact h3{margin:0 0 5px;font-size:16px}.contact p{margin:0 0 12px;color:var(--muted);font-size:13px}
@@ -51,14 +52,16 @@
 <body>
 <header><div class="wrap nav">
   <a class="brand" href="#home"><img src="zedwestmusic-logo.jpg" alt="ZEDWESTMUSIC logo" onerror="this.style.display='none'"><span>ZEDWESTMUSIC.COM</span></a>
-  <nav class="navlinks"><a href="#home">Home</a><a href="#genres">Genres</a><a href="#trending">Trending</a><a href="#videos">Videos</a><a href="#artists">Artists</a><a href="#kalabo-artists">Kalabo</a></nav>
+  <nav class="navlinks"><a href="#home">Home</a><a href="#music-categories">Genres</a><a href="#trending">Trending</a><a href="#videos">Videos</a><a href="#artists">Artists</a><a href="#kalabo-artists">Kalabo</a></nav>
   <div class="nav-actions"><a class="btn outline small" href="#upload">Upload music</a><button class="menu" aria-label="Menu" onclick="alert('Navigation: Home, Genres, Trending, Videos, Artists, Upload')">☰</button></div>
 </div></header>
 <main>
 <section class="hero" id="home"><div class="wrap hero-grid"><div><div class="eyebrow">Your home for great music</div><h1>Discover.<br><span style="color:var(--accent)">Stream. Enjoy.</span></h1><p>Find fresh sounds, explore music genres, discover talented artists and enjoy audio and video releases on ZEDWESTMUSIC.COM.</p><div class="hero-buttons"><a class="btn" href="#trending">Explore music</a><a class="btn outline" href="#upload">Upload your music</a></div><div class="searchbar"><span>⌕</span><input id="searchInput" type="search" placeholder="Search songs, artists or genres..." oninput="filterCards()"></div><div id="connectionStatus" class="connection">Checking database connection…</div></div><div class="hero-art"><div class="hero-note">ZEDWEST<br>MUSIC.COM</div></div></div></section>
-<section id="genres"><div class="wrap"><div class="section-head"><div><h2>Explore genres</h2><p>Find the sound that matches your mood.</p></div></div><div class="genres"><a class="genre" href="#trending"><span>🎤</span>Afrobeats</a><a class="genre" href="#trending"><span>🎧</span>Hip-Hop</a><a class="genre" href="#trending"><span>🙏</span>Gospel</a><a class="genre" href="#trending"><span>🪘</span>Amapiano</a><a class="genre" href="#trending"><span>💜</span>R&amp;B</a><a class="genre" href="#trending"><span>🔥</span>Dancehall</a></div></div></section>
-<section id="trending"><div class="wrap"><div class="section-head"><div><h2>Trending music</h2><p>Discover songs shared by artists. View counts are public.</p></div><a class="see" href="#upload">Submit your music →</a></div><div class="cards" id="audioCards"><p class="notice">Loading published music…</p></div><p class="notice" id="audioNotice">Published audio releases will appear here.</p></div></section>
-<section id="videos"><div class="wrap"><div class="section-head"><div><h2>Music videos</h2><p>Watch the latest videos from artists.</p></div></div><div class="cards" id="videoCards"><p class="notice">Loading published videos…</p></div><p class="notice" id="videoNotice">Published music videos will appear here.</p></div></section>
+<section id="genres"><div class="wrap"><div class="section-head"><div><h2>Explore genres</h2><p>Find the sound that matches your mood.</p></div></div><div class="genres"><a class="genre" href="#music-categories"><span>🎤</span>Afrobeats</a><a class="genre" href="#music-categories"><span>🎧</span>Hip-Hop</a><a class="genre" href="#music-categories"><span>🙏</span>Gospel</a><a class="genre" href="#music-categories"><span>🪘</span>Amapiano</a><a class="genre" href="#music-categories"><span>💜</span>R&amp;B</a><a class="genre" href="#music-categories"><span>🔥</span>Dancehall</a></div></div></section>
+<section id="trending"><div class="wrap"><div class="section-head"><div><h2>Trending music</h2><p>Only releases with at least 10 views appear here. The most-viewed releases come first.</p></div><a class="see" href="#upload">Submit your music →</a></div><div class="cards" id="audioCards"><p class="notice">Loading most-viewed releases…</p></div><p class="notice" id="audioNotice">Releases will appear here when they reach 10 views.</p></div></section>
+<section id="music-categories"><div class="wrap"><div class="section-head"><div><h2>Browse songs by category</h2><p>Every published single is listed under the category selected by its artist.</p></div></div><div id="categorySections"><p class="notice">Loading music categories…</p></div></div></section>
+<section id="collections"><div class="wrap"><div class="section-head"><div><h2>EPs &amp; Albums</h2><p>Longer projects are kept separate from individual songs.</p></div></div><div class="cards" id="collectionCards"><p class="notice">Loading EPs and albums…</p></div><p class="notice" id="collectionNotice">Published EPs and albums will appear here.</p></div></section>
+<section id="videos"><div class="wrap"><div class="section-head"><div><h2>Music videos</h2><p>Watch published music videos from artists.</p></div></div><div class="cards" id="videoCards"><p class="notice">Loading published videos…</p></div><p class="notice" id="videoNotice">Published music videos will appear here.</p></div></section>
 <section id="artists"><div class="wrap"><div class="section-head"><div><h2>Discover artists</h2><p>Follow your favourite artists when you create a free account.</p></div></div><div class="artist-box"><div class="avatar">♫</div><div><strong>Artist profile preview</strong><div class="sub">Artist biography · Music · Followers</div></div><span class="verified">✓</span><a class="btn outline small" href="#account" onclick="showAccountPanel(event)">Follow</a></div><p class="notice">Artist pages, follow counts and admin-approved verification will be built in later stages. Verification requests cost K30 and require admin approval.</p></div></section>
 
 <section id="kalabo-artists"><div class="wrap">
@@ -255,8 +258,13 @@
   // Public catalogue and YouTube-style page-open views
   const audioGrid=document.getElementById('audioCards');
   const videoGrid=document.getElementById('videoCards');
+  const collectionGrid=document.getElementById('collectionCards');
+  const categorySections=document.getElementById('categorySections');
   const audioNotice=document.getElementById('audioNotice');
   const videoNotice=document.getElementById('videoNotice');
+  const collectionNotice=document.getElementById('collectionNotice');
+  const MIN_TRENDING_VIEWS=10;
+  const TRENDING_LIMIT=8;
   let releaseCache=[];
   const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   function getGuestSessionId(){
@@ -341,7 +349,7 @@
       .eq('release_id',id).eq('moderation_status','approved')
       .order('created_at',{ascending:false}).limit(50);
     if(error){list.innerHTML='<p class="notice">Comments are temporarily unavailable.</p>';console.warn('Comment load failed:',error);return;}
-    if(!comments||!comments.length){list.innerHTML='<p class="notice">No approved comments yet. Be the first to comment.</p>';return;}
+    if(!comments||!comments.length){list.innerHTML='<p class="notice">No comments yet. Be the first to comment.</p>';return;}
     const userIds=[...new Set(comments.map(row=>row.user_id).filter(Boolean))];
     let profileMap={};
     if(userIds.length){
@@ -369,11 +377,15 @@
     if(message)message.textContent='Submitting your comment…';
     try{
       const {error}=await client.from('music_comments').insert({
-        user_id:user.id,release_id:id,comment,moderation_status:'pending'
+        user_id:user.id,release_id:id,comment,moderation_status:'approved'
       });
       if(error)throw error;
       field.value='';
-      if(message)message.textContent='Your comment has been submitted and is waiting for admin approval.';
+      if(message)message.textContent='Your comment is now published.';
+      await loadReleaseComments(id);
+      const stats=engagementFor(id);stats.comments=(stats.comments||0)+1;engagementCache[id]=stats;
+      const detailCount=document.getElementById('detailCommentCount');if(detailCount)detailCount.textContent=stats.comments.toLocaleString();
+      const cardCount=document.getElementById('comments-'+id);if(cardCount)cardCount.textContent=stats.comments.toLocaleString();
     }catch(error){
       console.error('Comment submission failed:',error);
       if(message)message.textContent='Could not submit comment: '+(error.message||'Please try again.');
@@ -400,12 +412,32 @@
     }
     releaseCache.forEach(item=>{item.artistName=artistMap[item.artist_id]||'Independent artist';item.media_url=mediaIsDirectURL(item.media_path)?item.media_path:(item.media_path?window.zedwestSupabase.storage.from('music-media').getPublicUrl(item.media_path).data.publicUrl:null);item.cover_url=mediaIsDirectURL(item.cover_image_path)?item.cover_image_path:(item.cover_image_path?window.zedwestSupabase.storage.from('music-media').getPublicUrl(item.cover_image_path).data.publicUrl:null);});
     loadKalaboArtists();
-    const audio=releaseCache.filter(x=>x.release_type!=='music_video');
+    const singles=releaseCache.filter(x=>x.release_type==='single_audio');
+    const collections=releaseCache.filter(x=>x.release_type==='ep'||x.release_type==='album');
     const videos=releaseCache.filter(x=>x.release_type==='music_video');
-    audioGrid.innerHTML=audio.length?audio.map(releaseCard).join(''):'<p class="notice">No published audio releases yet. Check back soon.</p>';
+
+    // Trending is intentionally limited to the highest-viewed releases that have reached the threshold.
+    const trending=releaseCache.filter(x=>x.release_type!=='music_video'&&Number(x.view_count||0)>=MIN_TRENDING_VIEWS)
+      .sort((a,b)=>Number(b.view_count||0)-Number(a.view_count||0)||new Date(b.created_at)-new Date(a.created_at))
+      .slice(0,TRENDING_LIMIT);
+    audioGrid.innerHTML=trending.length?trending.map(releaseCard).join(''):'<p class="notice">No releases have reached '+MIN_TRENDING_VIEWS+' views yet. Keep listening and check back soon.</p>';
+    audioNotice.textContent=trending.length?'Showing the '+trending.length+' most-viewed releases with at least '+MIN_TRENDING_VIEWS+' views.':'Trending will appear automatically when releases reach '+MIN_TRENDING_VIEWS+' views.';
+
+    // Put every single in the category chosen by the artist; do not mix categories together.
+    const categoryMap=new Map();
+    singles.forEach(item=>{const category=String(item.category||'Other').trim()||'Other';if(!categoryMap.has(category))categoryMap.set(category,[]);categoryMap.get(category).push(item);});
+    const preferred=['Afrobeats','Hip-Hop','Gospel','Amapiano','R&B','Dancehall','Reggae','Traditional / Folk','Pop','Other'];
+    const categoryNames=[...categoryMap.keys()].sort((a,b)=>{const ai=preferred.findIndex(x=>x.toLowerCase()===a.toLowerCase());const bi=preferred.findIndex(x=>x.toLowerCase()===b.toLowerCase());if(ai<0&&bi<0)return a.localeCompare(b);if(ai<0)return 1;if(bi<0)return -1;return ai-bi;});
+    categorySections.innerHTML=categoryNames.length?categoryNames.map(category=>{
+      const items=categoryMap.get(category).slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+      const slug=category.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+      return `<div class="category-section" id="category-${slug}"><h3>${escapeHTML(category)}</h3><div class="cards">${items.map(releaseCard).join('')}</div></div>`;
+    }).join(''):'<p class="notice">No published songs are available in the categories yet.</p>';
+
+    collectionGrid.innerHTML=collections.length?collections.map(releaseCard).join(''):'<p class="notice">No published EPs or albums yet.</p>';
+    collectionNotice.textContent=collections.length?'Published EPs and albums are listed separately from singles.':'Artists’ published EPs and albums will appear here.';
     videoGrid.innerHTML=videos.length?videos.map(releaseCard).join(''):'<p class="notice">No published music videos yet. Check back soon.</p>';
-    audioNotice.textContent=audio.length?'Open any release to view its details and count a view.':'Artists’ published songs and albums will appear here.';
-    videoNotice.textContent=videos.length?'Opening a video page counts as a view, even before playback.':'Artists’ published videos will appear here.';
+    videoNotice.textContent=videos.length?'Published videos are listed separately from audio releases.':'Artists’ published videos will appear here.';
     filterCards();
     await loadEngagementSummaries();
     const linkedRelease=new URLSearchParams(window.location.search).get('release');
@@ -430,7 +462,7 @@
     const cover=item.cover_url?`<img src="${escapeHTML(item.cover_url)}" alt="${escapeHTML(item.title)} artwork" style="width:100%;max-height:280px;object-fit:contain;border-radius:12px;background:#080808">`:'';
     const shareUrl=makeReleaseLink(id);
     const engagement=engagementFor(id);
-    content.innerHTML=`<div class="eyebrow">${isVideo?'MUSIC VIDEO':'MUSIC RELEASE'}</div>${cover}<h2>${escapeHTML(item.title)}</h2><p class="sub">${escapeHTML(item.artistName||'Independent artist')} · ${escapeHTML(item.category||'')} ${item.subgenre?'· '+escapeHTML(item.subgenre):''}</p><p id="detailViews">◉ ${initialViews.toLocaleString()} views</p>${direct?(isVideo?`<video class="detail-media" controls playsinline poster="${escapeHTML(item.cover_url||'')}" src="${escapeHTML(mediaUrl)}"></video>`:`<audio class="detail-media" controls controlsList="nodownload" src="${escapeHTML(mediaUrl)}"></audio>`):'<p class="notice">Media playback is unavailable for this release.</p>'}${direct?`<p><button class="btn outline small" type="button" onclick="downloadRelease('${item.id}')">↓ Download ${isVideo?'video':'song'}</button> <button class="btn outline small" type="button" onclick="shareRelease('${item.id}')">Share release link</button></p>`:`<p><button class="btn outline small" type="button" onclick="shareRelease('${item.id}')">Share release link</button></p>`}<p class="notice">Shareable page link: <a href="${escapeHTML(shareUrl)}" target="_blank" rel="noopener">Open this release link</a></p><div class="engagement"><button id="likeButton-${item.id}" class="${engagement.liked?'liked':''}" type="button" aria-pressed="${engagement.liked}" onclick="toggleReleaseLike('${item.id}')">${engagement.liked?'♥ Liked':'♡ Like'} · <span id="detailLikeCount">${engagement.likes.toLocaleString()}</span></button><span class="sub">💬 <strong id="detailCommentCount">${engagement.comments.toLocaleString()}</strong> approved comments</span></div><div class="comments-panel"><h3>Comments</h3><div id="commentList-${item.id}"><p class="notice">Loading comments…</p></div><form class="comment-form" onsubmit="event.preventDefault();submitReleaseComment('${item.id}')"><label for="commentInput-${item.id}">Add a comment</label><textarea id="commentInput-${item.id}" maxlength="2000" placeholder="Share your thoughts…" required></textarea><button class="btn small" id="commentSubmit-${item.id}" type="submit">Post comment</button><p class="engagement-message" id="commentMessage-${item.id}" role="status" aria-live="polite"></p><p class="notice">Comments appear publicly after admin approval.</p></form></div>`;
+    content.innerHTML=`<div class="eyebrow">${isVideo?'MUSIC VIDEO':'MUSIC RELEASE'}</div>${cover}<h2>${escapeHTML(item.title)}</h2><p class="sub">${escapeHTML(item.artistName||'Independent artist')} · ${escapeHTML(item.category||'')} ${item.subgenre?'· '+escapeHTML(item.subgenre):''}</p><p id="detailViews">◉ ${initialViews.toLocaleString()} views</p>${direct?(isVideo?`<video class="detail-media" controls playsinline poster="${escapeHTML(item.cover_url||'')}" src="${escapeHTML(mediaUrl)}"></video>`:`<audio class="detail-media" controls controlsList="nodownload" src="${escapeHTML(mediaUrl)}"></audio>`):'<p class="notice">Media playback is unavailable for this release.</p>'}${direct?`<p><button class="btn outline small" type="button" onclick="downloadRelease('${item.id}')">↓ Download ${isVideo?'video':'song'}</button> <button class="btn outline small" type="button" onclick="shareRelease('${item.id}')">Share release link</button></p>`:`<p><button class="btn outline small" type="button" onclick="shareRelease('${item.id}')">Share release link</button></p>`}<p class="notice">Shareable page link: <a href="${escapeHTML(shareUrl)}" target="_blank" rel="noopener">Open this release link</a></p><div class="engagement"><button id="likeButton-${item.id}" class="${engagement.liked?'liked':''}" type="button" aria-pressed="${engagement.liked}" onclick="toggleReleaseLike('${item.id}')">${engagement.liked?'♥ Liked':'♡ Like'} · <span id="detailLikeCount">${engagement.likes.toLocaleString()}</span></button><span class="sub">💬 <strong id="detailCommentCount">${engagement.comments.toLocaleString()}</strong> comments</span></div><div class="comments-panel"><h3>Comments</h3><div id="commentList-${item.id}"><p class="notice">Loading comments…</p></div><form class="comment-form" onsubmit="event.preventDefault();submitReleaseComment('${item.id}')"><label for="commentInput-${item.id}">Add a comment</label><textarea id="commentInput-${item.id}" maxlength="2000" placeholder="Share your thoughts…" required></textarea><button class="btn small" id="commentSubmit-${item.id}" type="submit">Post comment</button><p class="engagement-message" id="commentMessage-${item.id}" role="status" aria-live="polite"></p><p class="notice">Comments are published immediately.</p></form></div>`;
     modal.classList.add('open');document.body.style.overflow='hidden';
     await refreshCurrentUser();
     await loadReleaseComments(id);
@@ -440,7 +472,7 @@
       if(countError)throw countError;
       const {data:updated,error:readError}=await window.zedwestSupabase.from('music_releases').select('view_count').eq('id',id).single();
       if(!readError&&updated){item.view_count=updated.view_count;const label=document.getElementById('detailViews');if(label)label.textContent='◉ '+Number(updated.view_count).toLocaleString()+' views';const cardCount=document.getElementById('views-'+id);if(cardCount)cardCount.textContent=Number(updated.view_count).toLocaleString();}
-    }catch(err){console.error('Could not record release view:',err);}
+    }catch(err){console.error('Could not record release view:',err);const label=document.getElementById('detailViews');if(label)label.textContent='◉ View count could not be updated. Please refresh later.';}
     const latestEngagement=engagementFor(id);
     const likeButton=document.getElementById('likeButton-'+id);
     const likeCount=document.getElementById('detailLikeCount');
