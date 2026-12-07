@@ -51,6 +51,13 @@ label{display:block;font-size:13px;color:#cbd5e2;margin:8px 0 5px}input,textarea
 <label>Audio or video file</label><input id="mediaFile" type="file" accept="audio/*,video/*" required><div class="filehint">Maximum file size: 100 MB. Select audio for a single, video for a music video. EP/album uploads in this version accept one main media file.</div>
 <label>Cover artwork (optional)</label><input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp"><div class="filehint">JPG, PNG or WebP, up to 10 MB.</div>
 <label>Payment reference</label><input id="paymentReference" maxlength="120" placeholder="Enter your payment reference if already paid">
+  <label>Payment screenshot (required)</label>
+<input
+  id="paymentProof"
+  type="file"
+  accept="image/jpeg,image/png,image/webp"
+  required
+>
 <label>Upload fee (Kwacha)</label><select id="uploadFee"><option value="30">Audio — K30</option><option value="60">Music video — K60</option><option value="100">EP — K100</option><option value="150">Album — K150</option></select>
 <div class="actions"><button class="btn" id="submitRelease" type="submit">Upload and submit for review</button></div><div id="uploadStatus" class="small"></div>
 </form></div>
