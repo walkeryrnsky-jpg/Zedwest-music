@@ -44,13 +44,13 @@ label{display:block;font-size:13px;color:#cbd5e2;margin:8px 0 5px}input,textarea
 <div class="actions"><button class="btn" id="saveProfile">Save profile</button></div><div id="profileStatus" class="small"></div></div>
 </section>
 <section id="uploadPage" class="tabpage">
-<div class="panel"><h2>Submit music or a video</h2><p class="small">Media and cover files are stored in the existing public <b>music-media</b> bucket. Payment proof upload is not enabled until a private bucket and its access policies are configured.</p>
+<div class="panel"><h2>Submit music or a video</h2><p class="small">Upload your audio or video, enter the payment transaction reference, and attach a JPG, PNG or WebP payment screenshot. Your release remains pending until an administrator verifies the payment and approves it.</p>
 <form id="uploadForm">
 <label>Release title</label><input id="releaseTitle" required maxlength="160" placeholder="Enter the song or project title">
 <div class="grid"><div><label>Release type</label><select id="releaseType"><option value="single_audio">Single audio</option><option value="music_video">Music video</option><option value="ep">EP</option><option value="album">Album</option></select></div><div><label>Category</label><select id="category"><option>Afrobeats</option><option>Hip-Hop</option><option>Gospel</option><option>Amapiano</option><option>R&amp;B</option><option>Dancehall</option><option>Reggae</option><option>Traditional / Folk</option><option>Pop</option><option>Other</option></select></div><div><label>Subgenre</label><input id="subgenre" placeholder="Optional subgenre"></div><div><label>Country</label><input id="releaseCountry" value="Zambia"></div><div><label>Province</label><input id="releaseProvince" placeholder="Province"></div><div><label>District</label><input id="releaseDistrict" placeholder="District"></div><div><label>Town / city</label><input id="releaseTown" placeholder="Town or city"></div></div>
 <label>Audio or video file</label><input id="mediaFile" type="file" accept="audio/*,video/*" required><div class="filehint">Maximum file size: 100 MB. Select audio for a single, video for a music video. EP/album uploads in this version accept one main media file.</div>
 <label>Cover artwork (optional)</label><input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp"><div class="filehint">JPG, PNG or WebP, up to 10 MB.</div>
-<label>Payment reference</label><input id="paymentReference" maxlength="120" placeholder="Enter your payment reference if already paid">
+<label>Payment transaction reference (required)</label><input id="paymentReference" maxlength="120" required placeholder="Enter the transaction / payment reference">
   <label>Payment screenshot (required)</label>
 <input
   id="paymentProof"
@@ -146,7 +146,12 @@ async function loadMyReleases(){
 }
 function releaseCard(r,adminMode=false){
  const state=r.publication_status||"pending",pay=r.payment_status||"pending";
-  return `<article class="item"><div class="item-head"><strong>${esc(r.title||"Untitled release")}</strong><span class="tag ${state==="published"?"green":state==="rejected"?"red":"gold"}">${esc(state)}</span></div><p class="small">${esc(r.release_type||"release")} · ${esc(r.category||"")} · Payment: ${esc(pay)} · K${esc(r.upload_fee_kwacha??"—")}</p><p class="small">Payment reference: ${esc(r.payment_reference||"Not provided")}</p>${r.paymentProofUrl?`<p><a href="${esc(r.paymentProofUrl)}" target="_blank" rel="noopener">View payment screenshot</a></p>`:'<p class="small">Payment screenshot unavailable.</p>'}<p class="small">Submitted: ${r.created_at?new Date(r.created_at).toLocaleString():"—"}</p>${adminMode?`<p class="small">Artist ID: ${esc(r.artist_id)}</p><div class="actions">${pay==="verified"&&state!=="published"?`<button class="btn" data-action="publish" data-id="${esc(r.id)}">Publish</button>`:""}${state!=="rejected"?`<button class="btn danger" data-action="reject" data-id="${esc(r.id)}">Reject</button>`:""}</div>`:""}</article>`;
+ const proofLink=adminMode?(r.paymentProofUrl?'<p><a href="'+esc(r.paymentProofUrl)+'" target="_blank" rel="noopener">View payment screenshot</a></p>':'<p class="small">Payment screenshot unavailable.</p>'):"";
+ const verifyButton=adminMode&&can("verify_payments")&&pay!=="verified"&&state!=="rejected"&&state!=="published"?'<button class="btn" data-action="verify" data-id="'+esc(r.id)+'">Verify Payment</button>':"";
+ const publishButton=adminMode&&can("review_releases")&&pay==="verified"&&state!=="published"&&state!=="rejected"?'<button class="btn" data-action="publish" data-id="'+esc(r.id)+'">Approve &amp; Publish</button>':"";
+ const rejectButton=adminMode&&can("review_releases")&&state!=="rejected"&&state!=="published"?'<button class="btn danger" data-action="reject" data-id="'+esc(r.id)+'">Reject</button>':"";
+ const adminDetails=adminMode?'<p class="small">Payment reference: '+esc(r.payment_reference||"Not provided")+'</p>'+proofLink+'<p class="small">Artist ID: '+esc(r.artist_id)+'</p><div class="actions">'+verifyButton+publishButton+rejectButton+'</div>':"";
+ return `<article class="item"><div class="item-head"><strong>${esc(r.title||"Untitled release")}</strong><span class="tag ${state==="published"?"green":state==="rejected"?"red":"gold"}">${esc(state)}</span></div><p class="small">${esc(r.release_type||"release")} · ${esc(r.category||"")} · Payment: ${esc(pay)} · K${esc(r.upload_fee_kwacha??"—")}</p>${adminDetails}<p class="small">Submitted: ${r.created_at?new Date(r.created_at).toLocaleString():"—"}</p></article>`;
 }
   function renderReleaseLists(){
  const cards=releases.map(r=>releaseCard(r)).join("")||'<div class="empty">You have not submitted any releases yet.</div>';
@@ -194,21 +199,39 @@ const {error}=await db.from("music_releases").insert(row);if(error)throw error;
 }
 async function loadReviewQueue(){
  const box=$("reviewQueue");box.className="empty";box.textContent="Loading review queue…";
- if(!can("review_releases")){box.textContent="Your account does not have release-review permission.";return}
+ if(!can("review_releases")&&!can("verify_payments")){box.textContent="Your account does not have payment-verification or release-review permission.";return}
  const {data,error}=await db.from("music_releases").select("id,artist_id,title,release_type,category,publication_status,payment_status,upload_fee_kwacha,payment_reference,payment_proof_path,created_at").in("publication_status",["pending","approved"]).order("created_at",{ascending:true}).limit(100);
  if(error){box.textContent="Could not load review queue: "+error.message;return}
-   const rows=await Promise.all((data||[]).map(async r=>{if(r.payment_proof_path){const {data:proof,error:proofError}=await db.storage.from("payment-proofs").createSignedUrl(r.payment_proof_path,300);r.paymentProofUrl=proofError?null:proof?.signedUrl;}return r;}));
-  box.className="";box.innerHTML=rows.map(r=>releaseCard(r,true)).join("")||'<div class="empty">No releases are waiting for review.</div>';
+ const rows=await Promise.all((data||[]).map(async r=>{
+  if(r.payment_proof_path){
+   const {data:proof,error:proofError}=await db.storage.from("payment-proofs").createSignedUrl(r.payment_proof_path,300);
+   r.paymentProofUrl=proofError?null:proof?.signedUrl||null;
+  }
+  return r;
+ }));
+ box.className="";
+ box.innerHTML=rows.map(r=>releaseCard(r,true)).join("")||'<div class="empty">No releases are waiting for review.</div>';
  box.querySelectorAll("[data-action]").forEach(b=>b.onclick=()=>reviewRelease(b.dataset.id,b.dataset.action));
 }
 async function reviewRelease(id,action){
- if(!can("review_releases"))return;
- const {data:r,error:readErr}=await db.from("music_releases").select("payment_status").eq("id",id).single();
+ const isVerify=action==="verify";
+ if(isVerify&&!can("verify_payments")){alert("Your account does not have payment-verification permission.");return}
+ if(!isVerify&&!can("review_releases")){alert("Your account does not have release-review permission.");return}
+ const {data:r,error:readErr}=await db.from("music_releases").select("payment_status,publication_status").eq("id",id).single();
  if(readErr){alert("Could not check release: "+readErr.message);return}
  if(action==="publish"&&r.payment_status!=="verified"){alert("Payment must be verified before publishing.");return}
- if(!confirm(action==="publish"?"Publish this release publicly?":"Reject this release?"))return;
- const {error}=await db.from("music_releases").update({publication_status:action==="publish"?"published":"rejected"}).eq("id",id);
- if(error){alert("Update failed: "+error.message);return}await loadReviewQueue();
+ if(action==="verify"&&r.payment_status==="verified"){alert("This payment is already verified.");return}
+ if(r.publication_status==="rejected"||r.publication_status==="published"){alert("This release can no longer be changed from the review queue.");return}
+ const prompt=action==="verify"?"Confirm that you checked the payment transaction reference and screenshot, then mark payment as verified?":action==="publish"?"Approve and publish this release publicly?":"Reject this release?";
+ if(!confirm(prompt))return;
+ let changes;
+ if(action==="verify")changes={payment_status:"verified",payment_verified_at:new Date().toISOString(),payment_verified_by:user.id};
+ else if(action==="publish")changes={publication_status:"published"};
+ else if(action==="reject")changes={publication_status:"rejected"};
+ else return;
+ const {error}=await db.from("music_releases").update(changes).eq("id",id);
+ if(error){alert("Update failed: "+error.message);return}
+ await loadReviewQueue();
 }
 async function loadArtists(){
  const box=$("artistsList");box.textContent="Loading artists…";
@@ -321,14 +344,14 @@ async function init(){
  if(!admin){addNav("Artist profile","profilePage");addNav("Upload music / video","uploadPage");addNav("My releases","releasesPage");$("overviewText").textContent="Update your artist profile and submit releases. Public listeners can browse and stream published music without an account."}
  else{
  $("overviewText").textContent="Your available tools are controlled by your Supabase administrator permissions.";
- if(can("review_releases"))addNav("Release review","reviewPage");
+ if(can("review_releases")||can("verify_payments"))addNav("Release review","reviewPage");
  if(isMaster()||can("manage_artists"))addNav("Artists","artistsPage");
  if(isMaster()||can("manage_users"))addNav("Users","usersPage");
  if(isMaster()) {addNav("Admin accounts","adminsPage");addNav("Platform settings","settingsPage")}
  }
  $("loading").classList.add("hidden");$("workspace").classList.remove("hidden");
  if(!admin){await loadProfile();await loadMyReleases()}
- else{if(can("review_releases"))await loadReviewQueue();if(isMaster()||can("manage_artists"))await loadArtists();if(isMaster()){
+ else{if(can("review_releases")||can("verify_payments"))await loadReviewQueue();if(isMaster()||can("manage_artists"))await loadArtists();if(isMaster()){
  await loadAdminMembers();
  await loadPlatformSettings();
  }
