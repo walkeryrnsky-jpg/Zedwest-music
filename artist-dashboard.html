@@ -155,7 +155,7 @@ function renderReleaseLists(){
 }
 async function submitRelease(ev){
  ev.preventDefault();const btn=$("submitRelease");btn.disabled=true;btn.textContent="Uploading…";
- let mediaPathValue=null,coverPathValue=null;
+ let mediaPathValue=null,coverPathValue=null,paymentProofPathValue=null;
  try{
  const media=$("mediaFile").files[0],
 cover=$("coverFile").files[0],
