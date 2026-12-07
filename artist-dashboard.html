@@ -303,7 +303,7 @@ async function init(){
  await loadAdminMembers();
  await loadPlatformSettings();
  }
- }}catch(e){{$("loadingText").textContent="Workspace could not open: "+(e.message||String(e))+". Please refresh and try again."}
+ }}catch(e){$("loadingText").textContent="Workspace could not open: "+(e.message||String(e))+". Please refresh and try again."}
 }
 $("logout").onclick=async()=>{if(db)await db.auth.signOut();location.replace("index.html")};
 $("saveProfile").onclick=saveProfile;$("uploadForm").addEventListener("submit",submitRelease);
