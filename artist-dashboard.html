@@ -299,7 +299,10 @@ async function init(){
  }
  $("loading").classList.add("hidden");$("workspace").classList.remove("hidden");
  if(!admin){await loadProfile();await loadMyReleases()}
- else{if(can("review_releases"))await loadReviewQueue();if(isMaster()||can("manage_artists"))await loadArtists();if(isMaster()||can("manage_users"))await loadUsers();if(isMaster())await loadAdminMembers()}
+ else{if(can("review_releases"))await loadReviewQueue();if(isMaster()||can("manage_artists"))await loadArtists();if(isMaster()){
+ await loadAdminMembers();
+ await loadPlatformSettings();
+ }
  }catch(e){$("loadingText").textContent="Workspace could not open: "+(e.message||String(e))+". Please refresh and try again."}
 }
 $("logout").onclick=async()=>{if(db)await db.auth.signOut();location.replace("index.html")};
