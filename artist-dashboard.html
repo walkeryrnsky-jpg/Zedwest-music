@@ -154,7 +154,7 @@ async function submitRelease(ev){
  if(!media)throw Error("Choose an audio or video file.");
  if(media.size>MAX_MEDIA)throw Error("The media file is larger than 100 MB.");
  if(cover&&cover.size>MAX_IMAGE)throw Error("Cover artwork must be 10 MB or smaller.");
- if(type==="single"&&!media.type.startsWith("audio/"))throw Error("For Single audio, choose an audio file.");
+ if(type==="single_audio"&&!media.type.startsWith("audio/"))throw Error("For Single audio, choose an audio file.");
  if(type==="music_video"&&!media.type.startsWith("video/"))throw Error("For Music video, choose a video file.");
  if(!profile?.stage_name){throw Error("Save your artist profile and stage name before submitting a release.")}
  mediaPathValue=await uploadPublicFile(media);
