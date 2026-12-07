@@ -195,7 +195,7 @@ const {error}=await db.from("music_releases").insert(row);if(error)throw error;
 async function loadReviewQueue(){
  const box=$("reviewQueue");box.className="empty";box.textContent="Loading review queue…";
  if(!can("review_releases")){box.textContent="Your account does not have release-review permission.";return}
- const {data,error}=await db.from("music_releases").select("id,artist_id,title,release_type,category,publication_status,payment_status,upload_fee_kwacha,payment_reference,created_at").in("publication_status",["pending","approved"]).order("created_at",{ascending:true}).limit(100);
+ const {data,error}=await db.from("music_releases").select("id,artist_id,title,release_type,category,publication_status,payment_status,upload_fee_kwacha,payment_reference,payment_proof_path,created_at").in("publication_status",["pending","approved"]).order("created_at",{ascending:true}).limit(100);
  if(error){box.textContent="Could not load review queue: "+error.message;return}
  box.className="";box.innerHTML=(data||[]).map(r=>releaseCard(r,true)).join("")||'<div class="empty">No releases are waiting for review.</div>';
  box.querySelectorAll("[data-action]").forEach(b=>b.onclick=()=>reviewRelease(b.dataset.id,b.dataset.action));
