@@ -28,6 +28,18 @@
     .auth-status{display:none;margin:4px 0 0;padding:11px 13px;border:1px solid #554629;border-radius:10px;background:#211b10;color:#f1d28c;font-size:13px;line-height:1.45}
     .auth-status.show{display:block}.auth-status.error{border-color:#713b36;background:#261615;color:#ffaaa1}
     .btn:disabled{opacity:.65;cursor:not-allowed}
+    .engagement{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+    .engagement button{border:1px solid #594728;background:#211b10;color:#f1d28c;border-radius:999px;padding:9px 14px;cursor:pointer;font-size:13px}
+    .engagement button.liked{background:#6b2632;border-color:#a94d5b;color:#fff}
+    .comments-panel{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+    .comments-panel h3{margin:0 0 12px}
+    .comment-form{display:grid;gap:9px;margin:12px 0 18px}
+    .comment-form textarea{width:100%;min-height:86px;resize:vertical;padding:12px;border-radius:10px;border:1px solid var(--line);background:#111;color:#fff;font:inherit}
+    .comment-item{padding:12px 0;border-bottom:1px solid #303030}
+    .comment-item strong{font-size:13px}
+    .comment-item p{margin:5px 0 0;color:#ddd;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+    .engagement-message{font-size:12px;color:var(--accent);min-height:18px}
+
     .auth-spinner{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:authSpin .7s linear infinite}
     @keyframes authSpin{to{transform:rotate(360deg)}}
 
@@ -254,12 +266,126 @@
     return id;
   }
   function mediaIsDirectURL(path){return typeof path==='string' && /^https?:\/\//i.test(path);}
+
+  let currentUser=null;
+  const engagementCache={};
+  async function refreshCurrentUser(){
+    if(!window.zedwestSupabase)return null;
+    const {data,error}=await window.zedwestSupabase.auth.getUser();
+    currentUser=(!error&&data&&data.user)?data.user:null;
+    return currentUser;
+  }
+  async function loadEngagementSummaries(){
+    if(!window.zedwestSupabase||!releaseCache.length)return;
+    const ids=releaseCache.map(item=>item.id);
+    const client=window.zedwestSupabase;
+    const [likesResult,commentsResult,userResult]=await Promise.all([
+      client.from('music_likes').select('release_id,user_id').in('release_id',ids),
+      client.from('music_comments').select('release_id').eq('moderation_status','approved').in('release_id',ids),
+      client.auth.getUser()
+    ]);
+    currentUser=(!userResult.error&&userResult.data?.user)?userResult.data.user:null;
+    ids.forEach(id=>engagementCache[id]={likes:0,comments:0,liked:false});
+    if(!likesResult.error)(likesResult.data||[]).forEach(row=>{
+      if(engagementCache[row.release_id]){
+        engagementCache[row.release_id].likes++;
+        if(currentUser&&row.user_id===currentUser.id)engagementCache[row.release_id].liked=true;
+      }
+    });
+    if(!commentsResult.error)(commentsResult.data||[]).forEach(row=>{
+      if(engagementCache[row.release_id])engagementCache[row.release_id].comments++;
+    });
+    releaseCache.forEach(item=>{
+      const stats=engagementCache[item.id]||{likes:0,comments:0,liked:false};
+      const likes=document.getElementById('likes-'+item.id);
+      const comments=document.getElementById('comments-'+item.id);
+      if(likes)likes.textContent=stats.likes.toLocaleString();
+      if(comments)comments.textContent=stats.comments.toLocaleString();
+    });
+  }
+  function engagementFor(id){return engagementCache[id]||{likes:0,comments:0,liked:false};}
+  async function toggleReleaseLike(id){
+    const client=window.zedwestSupabase;
+    if(!client){alert('The account service is not connected.');return;}
+    const user=await refreshCurrentUser();
+    if(!user){closeReleaseDetail();showAccountPanel();alert('Please log in or create a free account to like this release. After logging in, open the release again to like it.');return;}
+    const stats=engagementFor(id);
+    const button=document.getElementById('likeButton-'+id);
+    if(button)button.disabled=true;
+    try{
+      if(stats.liked){
+        const {error}=await client.from('music_likes').delete().eq('release_id',id).eq('user_id',user.id);
+        if(error)throw error;
+        stats.likes=Math.max(0,stats.likes-1);stats.liked=false;
+      }else{
+        const {error}=await client.from('music_likes').insert({release_id:id,user_id:user.id});
+        if(error)throw error;
+        stats.likes++;stats.liked=true;
+      }
+      engagementCache[id]=stats;
+      if(button){button.classList.toggle('liked',stats.liked);button.setAttribute('aria-pressed',String(stats.liked));button.innerHTML=(stats.liked?'♥ Liked':'♡ Like')+' · <span id="detailLikeCount">'+stats.likes.toLocaleString()+'</span>';}
+      const cardLikes=document.getElementById('likes-'+id);
+      if(cardLikes)cardLikes.textContent=stats.likes.toLocaleString();
+    }catch(error){
+      console.error('Like update failed:',error);
+      alert('Could not update your like: '+(error.message||'Please try again.'));
+    }finally{if(button)button.disabled=false;}
+  }
+  async function loadReleaseComments(id){
+    const client=window.zedwestSupabase;
+    const list=document.getElementById('commentList-'+id);
+    if(!client||!list)return;
+    list.innerHTML='<p class="notice">Loading comments…</p>';
+    const {data:comments,error}=await client.from('music_comments')
+      .select('id,user_id,comment,created_at')
+      .eq('release_id',id).eq('moderation_status','approved')
+      .order('created_at',{ascending:false}).limit(50);
+    if(error){list.innerHTML='<p class="notice">Comments are temporarily unavailable.</p>';console.warn('Comment load failed:',error);return;}
+    if(!comments||!comments.length){list.innerHTML='<p class="notice">No approved comments yet. Be the first to comment.</p>';return;}
+    const userIds=[...new Set(comments.map(row=>row.user_id).filter(Boolean))];
+    let profileMap={};
+    if(userIds.length){
+      // Profile RLS may hide non-artist listeners; those commenters are safely shown as "Listener".
+      const {data:profiles}=await client.from('profiles').select('id,display_name,username,avatar_url').in('id',userIds);
+      (profiles||[]).forEach(profile=>profileMap[profile.id]=profile.display_name||profile.username||'Listener');
+    }
+    list.innerHTML=comments.map(row=>{
+      const author=profileMap[row.user_id]||'Listener';
+      const date=row.created_at?new Date(row.created_at).toLocaleDateString():'';
+      return `<div class="comment-item"><strong>${escapeHTML(author)}${date?' · '+escapeHTML(date):''}</strong><p>${escapeHTML(row.comment)}</p></div>`;
+    }).join('');
+  }
+  async function submitReleaseComment(id){
+    const client=window.zedwestSupabase;
+    const field=document.getElementById('commentInput-'+id);
+    const message=document.getElementById('commentMessage-'+id);
+    const button=document.getElementById('commentSubmit-'+id);
+    const comment=field?.value.trim()||'';
+    if(!comment){if(message)message.textContent='Write a comment first.';return;}
+    if(comment.length>2000){if(message)message.textContent='Comments must be 2,000 characters or fewer.';return;}
+    const user=await refreshCurrentUser();
+    if(!user){closeReleaseDetail();showAccountPanel();if(message)message.textContent='Please log in or create a free account to comment. After logging in, reopen this release.';return;}
+    if(button)button.disabled=true;
+    if(message)message.textContent='Submitting your comment…';
+    try{
+      const {error}=await client.from('music_comments').insert({
+        user_id:user.id,release_id:id,comment,moderation_status:'pending'
+      });
+      if(error)throw error;
+      field.value='';
+      if(message)message.textContent='Your comment has been submitted and is waiting for admin approval.';
+    }catch(error){
+      console.error('Comment submission failed:',error);
+      if(message)message.textContent='Could not submit comment: '+(error.message||'Please try again.');
+    }finally{if(button)button.disabled=false;}
+  }
+
   function releaseCard(item){
     const isVideo=item.release_type==='music_video';
     const artist=item.artistName||'Independent artist';
     const genre=[item.category,item.subgenre].filter(Boolean).join(' · ');
     const coverStyle=item.cover_url?` style="background-image:linear-gradient(#0002,#0005),url('${escapeHTML(item.cover_url)}');background-size:cover;background-position:center"`:'';
-    return `<article class="music-card searchable release-open" tabindex="0" role="button" aria-label="Open ${escapeHTML(item.title)}" onclick="openRelease('${item.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRelease('${item.id}')}" data-release-id="${item.id}"><div class="cover ${isVideo?'video':''}"${coverStyle}><span class="tag">${isVideo?'VIDEO':'AUDIO'}</span>${item.cover_url?'':(isVideo?'▶':'♫')}</div><div class="card-body"><h3>${escapeHTML(item.title)}</h3><div class="sub">${escapeHTML(artist)}${genre?' · '+escapeHTML(genre):''}</div><div class="stats"><span>◉ <strong id="views-${item.id}">${Number(item.view_count||0).toLocaleString()}</strong> views</span></div><div class="card-actions"><button type="button" onclick="event.stopPropagation();openRelease('${item.id}')">${isVideo?'▶ Watch':'▶ Listen'}</button><button type="button" onclick="event.stopPropagation();downloadRelease('${item.id}')">↓ Download</button><button type="button" onclick="event.stopPropagation();shareRelease('${item.id}')">Share</button></div></div></article>`;
+    return `<article class="music-card searchable release-open" tabindex="0" role="button" aria-label="Open ${escapeHTML(item.title)}" onclick="openRelease('${item.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRelease('${item.id}')}" data-release-id="${item.id}"><div class="cover ${isVideo?'video':''}"${coverStyle}><span class="tag">${isVideo?'VIDEO':'AUDIO'}</span>${item.cover_url?'':(isVideo?'▶':'♫')}</div><div class="card-body"><h3>${escapeHTML(item.title)}</h3><div class="sub">${escapeHTML(artist)}${genre?' · '+escapeHTML(genre):''}</div><div class="stats"><span>◉ <strong id="views-${item.id}">${Number(item.view_count||0).toLocaleString()}</strong> views</span><span>♥ <strong id="likes-${item.id}">${engagementFor(item.id).likes.toLocaleString()}</strong></span><span>💬 <strong id="comments-${item.id}">${engagementFor(item.id).comments.toLocaleString()}</strong></span></div><div class="card-actions"><button type="button" onclick="event.stopPropagation();openRelease('${item.id}')">${isVideo?'▶ Watch':'▶ Listen'}</button><button type="button" onclick="event.stopPropagation();downloadRelease('${item.id}')">↓ Download</button><button type="button" onclick="event.stopPropagation();shareRelease('${item.id}')">Share</button></div></div></article>`;
   }
   async function loadPublicCatalogue(){
     if(!window.zedwestSupabase){audioGrid.innerHTML='<p class="notice">Connect Supabase to load published releases.</p>';videoGrid.innerHTML='';return;}
@@ -281,6 +407,7 @@
     audioNotice.textContent=audio.length?'Open any release to view its details and count a view.':'Artists’ published songs and albums will appear here.';
     videoNotice.textContent=videos.length?'Opening a video page counts as a view, even before playback.':'Artists’ published videos will appear here.';
     filterCards();
+    await loadEngagementSummaries();
     const linkedRelease=new URLSearchParams(window.location.search).get('release');
     if(linkedRelease)openRelease(linkedRelease);
   }
@@ -302,8 +429,11 @@
     const initialViews=Number(item.view_count||0);
     const cover=item.cover_url?`<img src="${escapeHTML(item.cover_url)}" alt="${escapeHTML(item.title)} artwork" style="width:100%;max-height:280px;object-fit:contain;border-radius:12px;background:#080808">`:'';
     const shareUrl=makeReleaseLink(id);
-    content.innerHTML=`<div class="eyebrow">${isVideo?'MUSIC VIDEO':'MUSIC RELEASE'}</div>${cover}<h2>${escapeHTML(item.title)}</h2><p class="sub">${escapeHTML(item.artistName||'Independent artist')} · ${escapeHTML(item.category||'')} ${item.subgenre?'· '+escapeHTML(item.subgenre):''}</p><p id="detailViews">◉ ${initialViews.toLocaleString()} views</p>${direct?(isVideo?`<video class="detail-media" controls playsinline poster="${escapeHTML(item.cover_url||'')}" src="${escapeHTML(mediaUrl)}"></video>`:`<audio class="detail-media" controls controlsList="nodownload" src="${escapeHTML(mediaUrl)}"></audio>`):'<p class="notice">Media playback is unavailable for this release.</p>'}${direct?`<p><button class="btn outline small" type="button" onclick="downloadRelease('${item.id}')">↓ Download ${isVideo?'video':'song'}</button> <button class="btn outline small" type="button" onclick="shareRelease('${item.id}')">Share release link</button></p>`:`<p><button class="btn outline small" type="button" onclick="shareRelease('${item.id}')">Share release link</button></p>`}<p class="notice">Shareable page link: <a href="${escapeHTML(shareUrl)}" target="_blank" rel="noopener">Open this release link</a></p>`;
+    const engagement=engagementFor(id);
+    content.innerHTML=`<div class="eyebrow">${isVideo?'MUSIC VIDEO':'MUSIC RELEASE'}</div>${cover}<h2>${escapeHTML(item.title)}</h2><p class="sub">${escapeHTML(item.artistName||'Independent artist')} · ${escapeHTML(item.category||'')} ${item.subgenre?'· '+escapeHTML(item.subgenre):''}</p><p id="detailViews">◉ ${initialViews.toLocaleString()} views</p>${direct?(isVideo?`<video class="detail-media" controls playsinline poster="${escapeHTML(item.cover_url||'')}" src="${escapeHTML(mediaUrl)}"></video>`:`<audio class="detail-media" controls controlsList="nodownload" src="${escapeHTML(mediaUrl)}"></audio>`):'<p class="notice">Media playback is unavailable for this release.</p>'}${direct?`<p><button class="btn outline small" type="button" onclick="downloadRelease('${item.id}')">↓ Download ${isVideo?'video':'song'}</button> <button class="btn outline small" type="button" onclick="shareRelease('${item.id}')">Share release link</button></p>`:`<p><button class="btn outline small" type="button" onclick="shareRelease('${item.id}')">Share release link</button></p>`}<p class="notice">Shareable page link: <a href="${escapeHTML(shareUrl)}" target="_blank" rel="noopener">Open this release link</a></p><div class="engagement"><button id="likeButton-${item.id}" class="${engagement.liked?'liked':''}" type="button" aria-pressed="${engagement.liked}" onclick="toggleReleaseLike('${item.id}')">${engagement.liked?'♥ Liked':'♡ Like'} · <span id="detailLikeCount">${engagement.likes.toLocaleString()}</span></button><span class="sub">💬 <strong id="detailCommentCount">${engagement.comments.toLocaleString()}</strong> approved comments</span></div><div class="comments-panel"><h3>Comments</h3><div id="commentList-${item.id}"><p class="notice">Loading comments…</p></div><form class="comment-form" onsubmit="event.preventDefault();submitReleaseComment('${item.id}')"><label for="commentInput-${item.id}">Add a comment</label><textarea id="commentInput-${item.id}" maxlength="2000" placeholder="Share your thoughts…" required></textarea><button class="btn small" id="commentSubmit-${item.id}" type="submit">Post comment</button><p class="engagement-message" id="commentMessage-${item.id}" role="status" aria-live="polite"></p><p class="notice">Comments appear publicly after admin approval.</p></form></div>`;
     modal.classList.add('open');document.body.style.overflow='hidden';
+    await refreshCurrentUser();
+    await loadReleaseComments(id);
     // A view is recorded on opening this release detail page, not on homepage card impressions.
     try{
       const {error:countError}=await window.zedwestSupabase.rpc('record_music_view',{p_release_id:id,p_session_id:getGuestSessionId()});
@@ -311,6 +441,12 @@
       const {data:updated,error:readError}=await window.zedwestSupabase.from('music_releases').select('view_count').eq('id',id).single();
       if(!readError&&updated){item.view_count=updated.view_count;const label=document.getElementById('detailViews');if(label)label.textContent='◉ '+Number(updated.view_count).toLocaleString()+' views';const cardCount=document.getElementById('views-'+id);if(cardCount)cardCount.textContent=Number(updated.view_count).toLocaleString();}
     }catch(err){console.error('Could not record release view:',err);}
+    const latestEngagement=engagementFor(id);
+    const likeButton=document.getElementById('likeButton-'+id);
+    const likeCount=document.getElementById('detailLikeCount');
+    const commentCount=document.getElementById('detailCommentCount');
+    if(likeButton){likeButton.classList.toggle('liked',latestEngagement.liked);likeButton.setAttribute('aria-pressed',String(latestEngagement.liked));likeButton.innerHTML=(latestEngagement.liked?'♥ Liked':'♡ Like')+' · <span id="detailLikeCount">'+latestEngagement.likes.toLocaleString()+'</span>';}
+    if(commentCount)commentCount.textContent=latestEngagement.comments.toLocaleString();
   }
   async function downloadRelease(id){
     const item=releaseCache.find(x=>x.id===id);
@@ -398,7 +534,7 @@
   function makeReleaseLink(id){return 'https://zedwestmusic-share.onrender.com/share/'+encodeURIComponent(id);}
   async function shareRelease(id){const url=makeReleaseLink(id);try{if(navigator.share){await navigator.share({title:'ZEDWESTMUSIC release',url});}else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(url);alert('Release link copied: '+url);}else{window.prompt('Copy this release link:',url);}}catch(error){if(error&&error.name!=='AbortError')window.prompt('Copy this release link:',url);}}
   function closeReleaseDetail(){document.getElementById('releaseDetail').classList.remove('open');document.body.style.overflow='';}
-  window.openRelease=openRelease;window.closeReleaseDetail=closeReleaseDetail;window.shareRelease=shareRelease;window.downloadRelease=downloadRelease;
+  window.openRelease=openRelease;window.closeReleaseDetail=closeReleaseDetail;window.shareRelease=shareRelease;window.downloadRelease=downloadRelease;window.toggleReleaseLike=toggleReleaseLike;window.submitReleaseComment=submitReleaseComment;
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeReleaseDetail();});
   if(window.zedwestSupabase){
     statusEl.textContent='Supabase client loaded. Checking project…';
