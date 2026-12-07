@@ -201,6 +201,72 @@ async function loadAdminMembers(){
  if(error){box.textContent="Could not load administrators: "+error.message;return}
  box.innerHTML=(data||[]).map(a=>`<article class="item"><strong>${esc(a.role)}</strong><p class="small">${esc(a.user_id)}</p><p class="small">Permissions: ${esc(JSON.stringify(a.permissions||{}))}</p></article>`).join("")||'<div class="empty">No admin memberships found.</div>';
 }
+  async function loadPlatformSettings(){
+ status("settingsStatus","Loading settings…");
+ const {data,error}=await db.from("platform_settings")
+ .select("setting_value").eq("setting_key","public").maybeSingle();
+
+ if(error){status("settingsStatus",error.message,"error");return}
+
+ const v=data?.setting_value||{};
+ $("setSiteName").value=v.site_name||"";
+ $("setTagline").value=v.tagline||"";
+ $("setLogoUrl").value=v.logo_url||"";
+ $("setHeroTitle").value=v.hero_title||"";
+ $("setHeroSubtitle").value=v.hero_subtitle||"";
+ $("setHeroImageUrl").value=v.hero_image_url||"";
+ $("setWhatsapp").value=v.contact_whatsapp||"";
+ $("setEmail").value=v.contact_email||"";
+ $("setCurrency").value=v.currency||"ZMW";
+ $("setUploadFee").value=Number(v.upload_fee_kwacha||0);
+
+ status("settingsStatus","Settings loaded successfully.","ok");
+}
+
+async function savePlatformSettings(){
+ const fee=Number($("setUploadFee").value);
+ const currency=$("setCurrency").value.trim().toUpperCase();
+
+ if(!Number.isInteger(fee)||fee<0){
+  status("settingsStatus","Enter a valid whole-number upload fee.","error");return;
+ }
+ if(!/^[A-Z]{3}$/.test(currency)){
+  status("settingsStatus","Enter a three-letter currency code, e.g. ZMW.","error");return;
+ }
+
+ const value={
+  site_name:$("setSiteName").value.trim(),
+  tagline:$("setTagline").value.trim(),
+  logo_url:$("setLogoUrl").value.trim(),
+  hero_title:$("setHeroTitle").value.trim(),
+  hero_subtitle:$("setHeroSubtitle").value.trim(),
+  hero_image_url:$("setHeroImageUrl").value.trim(),
+  contact_whatsapp:$("setWhatsapp").value.trim(),
+  contact_email:$("setEmail").value.trim(),
+  currency,
+  upload_fee_kwacha:fee
+ };
+
+ const b=$("saveSettings");
+ b.disabled=true;
+ status("settingsStatus","Saving settings…");
+
+ try{
+  const {error}=await db.from("platform_settings").upsert({
+   setting_key:"public",
+   setting_value:value,
+   updated_at:new Date().toISOString(),
+   updated_by:user.id
+  },{onConflict:"setting_key"});
+
+  if(error)throw error;
+  status("settingsStatus","Settings saved successfully!","ok");
+ }catch(e){
+  status("settingsStatus","Save failed: "+e.message,"error");
+ }finally{
+  b.disabled=false;
+ }
+ 
 async function inviteAdmin(){
  const email=$("newAdminEmail").value.trim();if(!email){status("inviteStatus","Enter an email address.","error");return}
  let permissions={};if($("permAll").checked)permissions={all:true};else{if($("permReview").checked)permissions.review_releases=true;if($("permPayments").checked)permissions.verify_payments=true}
