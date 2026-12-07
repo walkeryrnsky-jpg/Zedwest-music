@@ -266,7 +266,7 @@ async function savePlatformSettings(){
  }finally{
   b.disabled=false;
  }
- 
+  }
 async function inviteAdmin(){
  const email=$("newAdminEmail").value.trim();if(!email){status("inviteStatus","Enter an email address.","error");return}
  let permissions={};if($("permAll").checked)permissions={all:true};else{if($("permReview").checked)permissions.review_releases=true;if($("permPayments").checked)permissions.verify_payments=true}
