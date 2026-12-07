@@ -316,9 +316,16 @@
     const item=releaseCache.find(x=>x.id===id);
     if(!item||!item.media_path){alert('The download file is not available for this release.');return;}
     const isVideo=item.release_type==='music_video';
-    const extension=(String(item.media_path).split('?')[0].split('.').pop()||'').toLowerCase();
-    const safeTitle=String(item.title||'zedwestmusic-release').replace(/[^a-z0-9_-]+/gi,'_').replace(/^_+|_+$/g,'')||'zedwestmusic-release';
-    const filename=safeTitle+'.'+(extension&&extension.length<=5?extension:(isVideo?'mp4':'mp3'));
+    const sourcePath=String(item.media_path).split('?')[0];
+    const extension=(sourcePath.split('.').pop()||'').toLowerCase();
+    const isMp3=extension==='mp3';
+    const cleanName=value=>String(value||'').normalize('NFKD').replace(/[^a-z0-9]+/gi,'_').replace(/^_+|_+$/g,'').slice(0,70);
+    const title=String(item.title||'Untitled release');
+    const artist=String(item.artistName||'Independent artist');
+    const fileTitle=cleanName(title)||'zedwestmusic_release';
+    const fileArtist=cleanName(artist)||'independent_artist';
+    const outputExtension=extension&&extension.length<=5?extension:(isVideo?'mp4':'mp3');
+    const filename=fileTitle+' - '+fileArtist+'.'+outputExtension;
     let objectUrl=null;
     try{
       if(!window.zedwestSupabase)throw new Error('The download service is not connected.');
@@ -333,14 +340,59 @@
         blob=data;
       }
       if(!blob||!blob.size)throw new Error('The downloaded file is empty or unavailable.');
+
+      // Add ID3 metadata and the uploaded cover image to MP3 files only.
+      if(isMp3||blob.type==='audio/mpeg'){
+        try{
+          const {ID3Writer}=await import('https://cdn.jsdelivr.net/npm/browser-id3-writer@6.4.0/+esm');
+          const writer=new ID3Writer(await blob.arrayBuffer());
+          writer.setFrame('TIT2',title)
+            .setFrame('TPE1',[artist])
+            .setFrame('TALB','ZEDWESTMUSIC.COM')
+            .setFrame('TPE2','ZEDWESTMUSIC.COM');
+          if(item.category)writer.setFrame('TCON',[String(item.category)]);
+          if(item.cover_url){
+            try{
+              const coverResponse=await fetch(item.cover_url);
+              if(coverResponse.ok){
+                const coverBlob=await coverResponse.blob();
+                const coverType=coverBlob.type||'image/jpeg';
+                if(coverBlob.size&&/^image\/(jpeg|png|webp)$/i.test(coverType)){
+                  writer.setFrame('APIC',{type:3,data:await coverBlob.arrayBuffer(),description:'ZEDWESTMUSIC cover artwork'});
+                }
+              }else{
+                console.warn('Cover artwork request failed:',coverResponse.status);
+              }
+            }catch(coverError){
+              console.warn('Cover artwork could not be embedded (possibly a storage CORS restriction):',coverError);
+            }
+          }
+          writer.addTag();
+          blob=writer.getBlob();
+        }catch(tagError){
+          console.error('MP3 metadata tagging failed; downloading original MP3:',tagError);
+          alert('The MP3 will still download, but its artwork or metadata could not be embedded.');
+        }
+      }
+
       objectUrl=URL.createObjectURL(blob);
-      const link=document.createElement('a');link.href=objectUrl;link.download=filename;link.style.display='none';document.body.appendChild(link);link.click();link.remove();
+      const link=document.createElement('a');
+      link.href=objectUrl;
+      link.download=filename;
+      link.style.display='none';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
       setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);
     }catch(error){
       console.error('ZEDWESTMUSIC download failed:',error);
       const fallback=item.media_url||(mediaIsDirectURL(item.media_path)?item.media_path:null);
-      if(fallback){window.open(fallback,'_blank','noopener');alert('Your browser could not download this file directly. The media has been opened in a new tab; use the browser menu to download it.');}
-      else alert('Download failed: '+(error.message||'Please try again.'));
+      if(fallback){
+        window.open(fallback,'_blank','noopener');
+        alert('Your browser could not download this file directly. The media has been opened in a new tab; use the browser menu to download it.');
+      }else{
+        alert('Download failed: '+(error.message||'Please try again.'));
+      }
     }
   }
   function makeReleaseLink(id){return 'https://zedwestmusic-share.onrender.com/share/'+encodeURIComponent(id);}
