@@ -60,7 +60,49 @@ label{display:block;font-size:13px;color:#cbd5e2;margin:8px 0 5px}input,textarea
 <section id="artistsPage" class="tabpage"><div class="panel"><h2>Artist directory</h2><div id="artistsList" class="empty">Loading artists…</div></div></section>
 <section id="usersPage" class="tabpage"><div class="panel"><h2>User directory</h2><p class="small">Visible only when your database policies grant access.</p><div id="usersList" class="empty">Loading users…</div></div></section>
 <section id="adminsPage" class="tabpage"><div class="panel"><h2>Administrator accounts</h2><p class="small">Only the Master Admin can manage additional administrators. Invitations require the secured <code>invite-admin</code> Edge Function.</p><label>Administrator email</label><input id="newAdminEmail" type="email" placeholder="newadmin@example.com"><div class="grid"><label><input type="checkbox" id="permAll" style="width:auto"> Full access</label><label><input type="checkbox" id="permReview" style="width:auto"> Review releases</label><label><input type="checkbox" id="permPayments" style="width:auto"> Verify payments</label></div><div class="actions"><button class="btn" id="inviteAdmin">Send invitation</button></div><div id="inviteStatus" class="small"></div><div id="adminMembers"></div></div></section>
-<section id="settingsPage" class="tabpage"><div class="panel"><h2>Platform settings</h2><p class="muted">The current database schema does not yet include a platform settings table. This section will be connected after we add a secure settings table and owner-only policies. No pretend save controls are shown.</p></div></section>
+<section id="settingsPage" class="tabpage">
+  <div class="panel">
+    <h2>Platform settings</h2>
+    <p class="muted">Manage your public website settings.</p>
+
+    <label>Website name</label>
+    <input id="setSiteName" maxlength="100">
+
+    <label>Tagline</label>
+    <input id="setTagline" maxlength="180">
+
+    <label>Logo image URL</label>
+    <input id="setLogoUrl" type="url">
+
+    <label>Hero title</label>
+    <input id="setHeroTitle" maxlength="180">
+
+    <label>Hero subtitle</label>
+    <textarea id="setHeroSubtitle" rows="3"></textarea>
+
+    <label>Hero image URL</label>
+    <input id="setHeroImageUrl" type="url">
+
+    <label>WhatsApp contact</label>
+    <input id="setWhatsapp">
+
+    <label>Contact email</label>
+    <input id="setEmail" type="email">
+
+    <label>Currency code</label>
+    <input id="setCurrency" maxlength="3" value="ZMW">
+
+    <label>Default upload fee (Kwacha)</label>
+    <input id="setUploadFee" type="number" min="0" step="1">
+
+    <div class="actions">
+      <button class="btn" id="loadSettings">Refresh settings</button>
+      <button class="btn" id="saveSettings">Save platform settings</button>
+    </div>
+
+    <div id="settingsStatus" class="small"></div>
+  </div>
+</section>
 </div></div></section>
 </main>
 <script>
