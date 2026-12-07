@@ -157,7 +157,14 @@ async function submitRelease(ev){
  ev.preventDefault();const btn=$("submitRelease");btn.disabled=true;btn.textContent="Uploading…";
  let mediaPathValue=null,coverPathValue=null;
  try{
- const media=$("mediaFile").files[0],cover=$("coverFile").files[0],type=$("releaseType").value;
+ const media=$("mediaFile").files[0],
+cover=$("coverFile").files[0],
+paymentProof=$("paymentProof").files[0],
+type=$("releaseType").value;
+   if(!paymentProof)throw Error("Upload your payment screenshot.");
+if(paymentProof.size>MAX_IMAGE)throw Error("Payment screenshot must be 10 MB or smaller.");
+if(!["image/jpeg","image/png","image/webp"].includes(paymentProof.type))throw Error("Use a JPG, PNG or WebP screenshot.");
+if(!$("paymentReference").value.trim())throw Error("Enter your payment transaction reference.");
  if(!media)throw Error("Choose an audio or video file.");
  if(media.size>MAX_MEDIA)throw Error("The media file is larger than 100 MB.");
  if(cover&&cover.size>MAX_IMAGE)throw Error("Cover artwork must be 10 MB or smaller.");
