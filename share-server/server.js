@@ -60,6 +60,32 @@ function send(res, status, html) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
 
+  // Explicitly allow public pages to be crawled for social sharing previews.
+  if (url.pathname === "/robots.txt") {
+    const robots = [
+      "User-agent: *",
+      "Allow: /",
+      "",
+      "User-agent: facebookexternalhit",
+      "Allow: /",
+      "",
+      "User-agent: Facebot",
+      "Allow: /",
+      "",
+      "User-agent: meta-externalfetcher",
+      "Allow: /",
+      "",
+      "Sitemap: " + WEBSITE_URL + "/sitemap.xml",
+      ""
+    ].join("\n");
+    res.writeHead(200, {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "public, max-age=3600",
+      "X-Content-Type-Options": "nosniff"
+    });
+    return res.end(robots);
+  }
+
   if (url.pathname === "/health") {
     res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
     return res.end("ZEDWESTMUSIC share service is running");
@@ -133,4 +159,4 @@ ${image ? `<p><img src="${escapeHtml(image)}" alt="${escapeHtml(title)} cover ar
 server.listen(PORT, () => {
   console.log("ZEDWESTMUSIC share service listening on " + PORT);
 });
-    
+      
