@@ -62,6 +62,7 @@ label{display:block;font-size:13px;color:#cbd5e2;margin:8px 0 5px}input,textarea
 <div class="actions"><button class="btn" id="submitRelease" type="submit">Upload and submit for review</button></div><div id="uploadStatus" class="small"></div>
 </form></div>
 </section>
+<section id="bookingsPage" class="tabpage"><div class="panel"><div class="section-title"><h2>Booking requests</h2><button class="btn ghost" id="refreshBookings">Refresh</button></div><p class="small">Requests from visitors who want to book you for an event.</p><div id="bookingRequests" class="empty">Loading booking requests…</div></div></section>
 <section id="releasesPage" class="tabpage"><div class="panel"><div class="section-title"><h2>My releases</h2><button class="btn ghost" id="refreshReleases">Refresh</button></div><div id="myReleases" class="empty">Loading…</div></div></section>
 <section id="reviewPage" class="tabpage"><div class="panel"><div class="section-title"><h2>Release review queue</h2><button class="btn ghost" id="refreshQueue">Refresh</button></div><p class="small">Review and publish actions are enforced by Supabase permissions. Releases cannot be published until payment is verified.</p><div id="reviewQueue" class="empty">Loading review queue…</div></div></section>
 <section id="artistsPage" class="tabpage"><div class="panel"><h2>Artist directory</h2><div id="artistsList" class="empty">Loading artists…</div></div></section>
@@ -137,6 +138,27 @@ async function saveProfile(){
  const stage=$("stageName").value.trim();if(!stage){status("profileStatus","Please enter your stage name.","error");return}
  const row={id:user.id,stage_name:stage,bio:$("bio").value.trim(),country:$("country").value.trim()||null,province:$("province").value.trim()||null,district:$("district").value.trim()||null,town:$("town").value.trim()||null,instagram_url:$("instagram").value.trim()||null,facebook_url:$("facebook").value.trim()||null,tiktok_url:$("tiktok").value.trim()||null,youtube_url:$("youtube").value.trim()||null};
  const {error}=await db.from("artist_profiles").upsert(row,{onConflict:"id"});status("profileStatus",error?"Profile save failed: "+error.message:"Artist profile saved successfully.",error?"error":"ok");if(!error)profile=row;
+}
+async function loadBookingRequests(){
+ const box=$("bookingRequests");box.className="empty";box.textContent="Loading booking requests…";
+ const {data,error}=await db.from("artist_booking_requests").select("*").eq("artist_id",user.id).order("created_at",{ascending:false}).limit(100);
+ if(error){box.textContent="Could not load booking requests: "+error.message;return}
+ if(!data||!data.length){box.textContent="No booking requests yet. New requests from your public artist page will appear here.";return}
+ box.className="";
+ box.innerHTML=data.map(r=>{
+  const eventDate=r.event_date?new Date(r.event_date+"T00:00:00").toLocaleDateString():"Not specified";
+  const budget=r.budget_kwacha===null||r.budget_kwacha===undefined?"Not provided":"K"+esc(r.budget_kwacha);
+  const actions=r.status==="pending"?'<div class="actions"><button class="btn" data-booking-status="accepted" data-booking-id="'+esc(r.id)+'">Accept</button><button class="btn danger" data-booking-status="declined" data-booking-id="'+esc(r.id)+'">Decline</button></div>':"";
+  return '<article class="item"><div class="item-head"><strong>'+esc(r.requester_name)+'</strong><span class="tag '+(r.status==="accepted"?"green":r.status==="declined"?"red":"gold")+'">'+esc(r.status)+'</span></div><p class="small">Phone: '+esc(r.requester_phone)+' · Email: '+esc(r.requester_email||"Not provided")+'</p><p class="small">Event: '+esc(r.event_type||"Not specified")+' · Date: '+esc(eventDate)+'</p><p class="small">Location: '+esc(r.event_location||"Not specified")+' · Budget: '+budget+'</p><p>'+esc(r.message)+'</p><p class="small">Received: '+(r.created_at?new Date(r.created_at).toLocaleString():"—")+'</p>'+actions+'</article>';
+ }).join("");
+ box.querySelectorAll("[data-booking-status]").forEach(b=>b.onclick=()=>updateBookingStatus(b.dataset.bookingId,b.dataset.bookingStatus,b));
+}
+async function updateBookingStatus(id,next,button){
+ if(!["accepted","declined"].includes(next))return;
+ button.disabled=true;
+ const {error}=await db.from("artist_booking_requests").update({status:next}).eq("id",id).eq("artist_id",user.id);
+ if(error){alert("Could not update booking: "+error.message);button.disabled=false;return}
+ await loadBookingRequests();
 }
 async function loadMyReleases(){
  const box=$("myReleases"),recent=$("recentReleases");box.className="empty";box.textContent="Loading your releases…";
@@ -341,7 +363,7 @@ async function init(){
  $("welcomeSub").textContent=admin?"Manage platform activity according to your assigned permissions.":"Manage your profile, releases and music submissions.";
  $("navigation").innerHTML="";
  addNav("Overview","homePage");
- if(!admin){addNav("Artist profile","profilePage");addNav("Upload music / video","uploadPage");addNav("My releases","releasesPage");$("overviewText").textContent="Update your artist profile and submit releases. Public listeners can browse and stream published music without an account."}
+ if(!admin){addNav("Artist profile","profilePage");addNav("Upload music / video","uploadPage");addNav("My releases","releasesPage");addNav("Booking requests","bookingsPage");$("overviewText").textContent="Update your artist profile and submit releases. Public listeners can browse and stream published music without an account."}
  else{
  $("overviewText").textContent="Your available tools are controlled by your Supabase administrator permissions.";
  if(can("review_releases")||can("verify_payments"))addNav("Release review","reviewPage");
@@ -350,7 +372,7 @@ async function init(){
  if(isMaster()) {addNav("Admin accounts","adminsPage");addNav("Platform settings","settingsPage")}
  }
  $("loading").classList.add("hidden");$("workspace").classList.remove("hidden");
- if(!admin){await loadProfile();await loadMyReleases()}
+ if(!admin){await loadProfile();await loadMyReleases();await loadBookingRequests()}
  else{if(can("review_releases")||can("verify_payments"))await loadReviewQueue();if(isMaster()||can("manage_artists"))await loadArtists();if(isMaster()){
  await loadAdminMembers();
  await loadPlatformSettings();
@@ -359,7 +381,7 @@ async function init(){
 }
 $("logout").onclick=async()=>{if(db)await db.auth.signOut();location.replace("index.html")};
 $("saveProfile").onclick=saveProfile;$("uploadForm").addEventListener("submit",submitRelease);
-$("refreshReleases").onclick=loadMyReleases;$("refreshHome").onclick=loadMyReleases;$("refreshQueue").onclick=loadReviewQueue;
+$("refreshBookings").onclick=loadBookingRequests;$("refreshReleases").onclick=loadMyReleases;$("refreshHome").onclick=loadMyReleases;$("refreshQueue").onclick=loadReviewQueue;
 $("inviteAdmin").onclick=inviteAdmin;
   $("loadSettings").onclick=loadPlatformSettings;
 $("saveSettings").onclick=savePlatformSettings;
