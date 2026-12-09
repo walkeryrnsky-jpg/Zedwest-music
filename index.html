@@ -6,14 +6,14 @@
   <meta name="theme-color" content="#101010" />
   <meta name="description" content="Discover, stream and download music and videos on ZEDWESTMUSIC.COM." />
   <title>ZEDWESTMUSIC.COM — Discover Music</title>
-  <meta name="zedwest-home-version" content="2026-12-07-categories-trending-views-comments">
+  <meta name="zedwest-home-version" content="2026-12-09-daily-trending-verified-artists">
   <style>
     :root{--bg:#101010;--surface:#191919;--surface2:#222;--text:#f7f7f7;--muted:#aaa;--accent:#e8bd62;--line:#333;--radius:18px}
     *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.5}
     a{color:inherit;text-decoration:none}button,input{font:inherit}.wrap{width:min(1120px,92%);margin:auto}
     header{position:sticky;top:0;z-index:10;background:rgba(16,16,16,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
     .nav{min-height:74px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.5px}.brand img{width:44px;height:44px;object-fit:cover;border-radius:50%;border:1px solid var(--accent)}.brand span{font-size:15px}.navlinks{display:flex;gap:20px;color:#ddd;font-size:14px}.navlinks a:hover{color:var(--accent)}.nav-actions{display:flex;gap:9px;align-items:center}
-    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#17120a;font-weight:800;font-size:13px;cursor:pointer}.btn.outline{background:transparent;color:var(--accent)}.btn.small{padding:8px 12px}.menu{display:none;background:none;border:0;color:white;font-size:25px;cursor:pointer}.mobile-menu{display:none;position:absolute;right:4%;top:66px;min-width:210px;padding:10px;background:#191919;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 35px #000b}.mobile-menu.open{display:grid}.mobile-menu a{padding:10px 12px;border-radius:8px;color:#eee}.mobile-menu a:hover{background:#292319;color:var(--accent)}.artist-directory{display:grid;gap:24px}.location-group{border-top:1px solid var(--line);padding-top:18px}.location-group h3{color:var(--accent);margin:0 0 12px}.artist-card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:14px;display:flex;gap:12px;align-items:center;min-width:0}.artist-avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#332817;flex-shrink:0}.artist-info{min-width:0;flex:1}.artist-info h3{margin:0 0 3px;font-size:15px}.artist-info p{margin:0;color:var(--muted);font-size:12px}.artist-buttons{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.artist-buttons button,.artist-buttons a{border:1px solid var(--line);border-radius:9px;background:#252525;color:#eee;padding:7px 10px;font-size:11px;cursor:pointer}.artist-buttons .following{border-color:var(--accent);color:var(--accent)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#17120a;font-weight:800;font-size:13px;cursor:pointer}.btn.outline{background:transparent;color:var(--accent)}.btn.small{padding:8px 12px}.menu{display:none;background:none;border:0;color:white;font-size:25px;cursor:pointer}.mobile-menu{display:none;position:absolute;right:4%;top:66px;min-width:210px;padding:10px;background:#191919;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 35px #000b}.mobile-menu.open{display:grid}.mobile-menu a{padding:10px 12px;border-radius:8px;color:#eee}.mobile-menu a:hover{background:#292319;color:var(--accent)}.artist-directory{display:grid;gap:24px}.location-group{border-top:1px solid var(--line);padding-top:18px}.location-group h3{color:var(--accent);margin:0 0 12px}.artist-card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:14px;display:flex;gap:12px;align-items:center;min-width:0}.artist-avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#332817;flex-shrink:0}.artist-info{min-width:0;flex:1}.artist-info h3{margin:0 0 3px;font-size:15px}.artist-info p{margin:0;color:var(--muted);font-size:12px}.artist-buttons{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.artist-buttons button,.artist-buttons a{border:1px solid var(--line);border-radius:9px;background:#252525;color:#eee;padding:7px 10px;font-size:11px;cursor:pointer}.artist-buttons .following{border-color:var(--accent);color:var(--accent)}.daily-trending-wrap{max-width:390px}.daily-winner-ribbon{display:inline-flex;align-items:center;gap:7px;margin:0 0 10px;padding:7px 12px;border-radius:999px;background:linear-gradient(110deg,#6b4b13,#2b2110);border:1px solid #c79b43;color:#ffe1a0;font-size:11px;font-weight:900;letter-spacing:.7px}.daily-winner-card{border:1px solid #b78b37;border-radius:18px;box-shadow:0 0 0 1px #b78b3733,0 12px 32px #0008;overflow:hidden}.verified-seal{display:inline-grid;place-items:center;vertical-align:middle;margin-left:5px;width:17px;height:17px;background:#1877f2;color:#fff;clip-path:polygon(50% 0%,61% 7%,75% 3%,83% 15%,97% 25%,93% 39%,100% 50%,93% 61%,97% 75%,83% 83%,75% 97%,61% 93%,50% 100%,39% 93%,25% 97%,17% 83%,3% 75%,7% 61%,0% 50%,7% 39%,3% 25%,17% 17%,25% 3%,39% 7%);font-size:11px;font-weight:900;line-height:1}.follower-count-box{display:inline-flex;align-items:center;gap:7px;margin-top:9px;padding:7px 11px;border:1px solid #4b3b20;border-radius:11px;background:linear-gradient(135deg,#302513,#1d1a14);color:#f6d58e;font-size:12px}.follower-count-box strong{font-size:17px;color:#fff}
     .hero{padding:64px 0 46px;background:radial-gradient(ellipse at 85% 15%,rgba(232,189,98,.17),transparent 38%),linear-gradient(120deg,#111,#17130c)}.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:35px;align-items:center}.eyebrow{color:var(--accent);font-weight:800;text-transform:uppercase;letter-spacing:2px;font-size:11px}.hero h1{font-size:clamp(38px,6vw,68px);line-height:1.03;margin:14px 0}.hero p{color:#c5c5c5;max-width:560px}.hero-buttons{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}.hero-art{min-height:290px;border:1px solid #57472a;border-radius:28px;background:linear-gradient(145deg,#302513,#111 65%);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.hero-art:before,.hero-art:after{content:"";position:absolute;border:1px solid rgba(232,189,98,.25);border-radius:50%;width:260px;height:260px}.hero-art:after{width:190px;height:190px}.hero-note{z-index:1;text-align:center;color:var(--accent);font-weight:900;font-size:clamp(22px,4vw,38px);letter-spacing:2px;text-shadow:0 8px 30px #000}
     section{padding:38px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:18px}.section-head h2{margin:0;font-size:25px}.section-head p{margin:4px 0 0;color:var(--muted);font-size:13px}.see{color:var(--accent);font-size:13px}
     .searchbar{display:flex;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:26px}.searchbar input{background:transparent;border:0;outline:0;color:white;width:100%}.search-results{display:none;margin-top:12px}.search-results.active{display:block}.search-results .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.search-results-heading{color:var(--accent);font-size:13px;margin:0 0 10px}.search-results-empty{color:var(--muted);font-size:13px;padding:12px 2px}
@@ -59,7 +59,7 @@
 <main>
 <section class="hero" id="home"><div class="wrap hero-grid"><div><div class="eyebrow">Your home for great music</div><h1>Discover.<br><span style="color:var(--accent)">Stream. Enjoy.</span></h1><p>Find fresh sounds, explore music genres, discover talented artists and enjoy audio and video releases on ZEDWESTMUSIC.COM.</p><div class="hero-buttons"><a class="btn" href="#trending">Explore music</a><a class="btn outline" href="#upload">Upload your music</a></div><div class="searchbar"><span>⌕</span><input id="searchInput" type="search" placeholder="Search songs, artists or genres..." oninput="filterCards()"></div><div id="searchResults" class="search-results" aria-live="polite"></div><div id="connectionStatus" class="connection">Checking database connection…</div></div><div class="hero-art"><div class="hero-note">ZEDWEST<br>MUSIC.COM</div></div></div></section>
 <section id="genres"><div class="wrap"><div class="section-head"><div><h2>Explore genres</h2><p>Find the sound that matches your mood.</p></div></div><div class="genres"><a class="genre" href="#music-categories"><span>🎤</span>Afrobeats</a><a class="genre" href="#music-categories"><span>🎧</span>Hip-Hop</a><a class="genre" href="#music-categories"><span>🙏</span>Gospel</a><a class="genre" href="#music-categories"><span>🪘</span>Amapiano</a><a class="genre" href="#music-categories"><span>💜</span>R&amp;B</a><a class="genre" href="#music-categories"><span>🔥</span>Dancehall</a></div></div></section>
-<section id="trending"><div class="wrap"><div class="section-head"><div><h2>Trending music</h2><p>Only releases with at least 10 views appear here. The most-viewed releases come first.</p></div><a class="see" href="#upload">Submit your music →</a></div><div class="cards" id="audioCards"><p class="notice">Loading most-viewed releases…</p></div><p class="notice" id="audioNotice">Releases will appear here when they reach 10 views.</p></div></section>
+<section id="trending"><div class="wrap"><div class="section-head"><div><h2>Trending Song of the Day</h2><p>One daily winner. A song must receive at least 10 recorded views today to qualify.</p></div><a class="see" href="#upload">Submit your music →</a></div><div id="audioCards" class="daily-trending-wrap"><p class="notice">Finding today’s trending song…</p></div><p class="notice" id="audioNotice">The daily winner resets at midnight Zambia time.</p></div></section>
 <section id="music-categories"><div class="wrap"><div class="section-head"><div><h2>Browse songs by category</h2><p>Every published single is listed under the category selected by its artist.</p></div></div><div id="categorySections"><p class="notice">Loading music categories…</p></div></div></section>
 <section id="collections"><div class="wrap"><div class="section-head"><div><h2>EPs &amp; Albums</h2><p>Longer projects are kept separate from individual songs.</p></div></div><div class="cards" id="collectionCards"><p class="notice">Loading EPs and albums…</p></div><p class="notice" id="collectionNotice">Published EPs and albums will appear here.</p></div></section>
 <section id="videos"><div class="wrap"><div class="section-head"><div><h2>Music videos</h2><p>Watch published music videos from artists.</p></div></div><div class="cards" id="videoCards"><p class="notice">Loading published videos…</p></div><p class="notice" id="videoNotice">Published music videos will appear here.</p></div></section>
@@ -274,7 +274,6 @@
   const videoNotice=document.getElementById('videoNotice');
   const collectionNotice=document.getElementById('collectionNotice');
   const MIN_TRENDING_VIEWS=10;
-  const TRENDING_LIMIT=8;
   let releaseCache=[];
   const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   function getGuestSessionId(){
@@ -409,6 +408,31 @@
     const coverStyle=item.cover_url?` style="background-image:linear-gradient(#0002,#0005),url('${escapeHTML(item.cover_url)}');background-size:cover;background-position:center"`:'';
     return `<article class="music-card searchable release-open" tabindex="0" role="button" aria-label="Open ${escapeHTML(item.title)}" onclick="openRelease('${item.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRelease('${item.id}')}" data-release-id="${item.id}"><div class="cover ${isVideo?'video':''}"${coverStyle}><span class="tag">${isVideo?'VIDEO':'AUDIO'}</span>${item.cover_url?'':(isVideo?'▶':'♫')}</div><div class="card-body"><h3>${escapeHTML(item.title)}</h3><div class="sub">${escapeHTML(artist)}${genre?' · '+escapeHTML(genre):''}</div><div class="stats"><span>◉ <strong id="views-${item.id}">${Number(item.view_count||0).toLocaleString()}</strong> views</span><span>♥ <strong id="likes-${item.id}">${engagementFor(item.id).likes.toLocaleString()}</strong></span><span>💬 <strong id="comments-${item.id}">${engagementFor(item.id).comments.toLocaleString()}</strong></span></div><div class="card-actions"><button type="button" onclick="event.stopPropagation();openRelease('${item.id}')">${isVideo?'▶ Watch':'▶ Listen'}</button><button type="button" onclick="event.stopPropagation();downloadRelease('${item.id}')">↓ Download</button><button type="button" onclick="event.stopPropagation();shareRelease('${item.id}')">Share</button></div></div></article>`;
   }
+  async function loadDailyTrendingSong(){
+    if(!window.zedwestSupabase)return;
+    audioGrid.innerHTML='<p class="notice">Finding today’s trending song…</p>';
+    const {data,error}=await window.zedwestSupabase.rpc('get_daily_trending_song');
+    if(error){
+      console.warn('Daily trending lookup failed:',error);
+      audioGrid.innerHTML='<p class="notice">Today’s trending song could not be loaded. Please refresh later.</p>';
+      audioNotice.textContent='Daily trending is temporarily unavailable.';
+      return;
+    }
+    const winner=(data||[])[0];
+    if(!winner){
+      audioGrid.innerHTML='<p class="notice">No song has reached 10 recorded views today yet. Keep listening and check back soon.</p>';
+      audioNotice.textContent='The daily winner resets at midnight Zambia time.';
+      return;
+    }
+    const item=releaseCache.find(x=>x.id===winner.release_id);
+    if(!item){
+      audioGrid.innerHTML='<p class="notice">Today’s winner is being prepared. Please refresh in a moment.</p>';
+      return;
+    }
+    audioGrid.innerHTML='<div class="daily-winner-ribbon">✦ TRENDING SONG OF THE DAY · '+Number(winner.daily_views||0).toLocaleString()+' VIEWS TODAY</div><div class="daily-winner-card">'+releaseCard(item)+'</div>';
+    audioNotice.textContent='Based on recorded views since midnight in Zambia (Africa/Lusaka). Only one song is featured each day.';
+  }
+
   async function loadPublicCatalogue(){
     if(!window.zedwestSupabase){audioGrid.innerHTML='<p class="notice">Connect Supabase to load published releases.</p>';videoGrid.innerHTML='';return;}
     const {data,error}=await window.zedwestSupabase.from('music_releases').select('id,artist_id,title,release_type,category,subgenre,media_path,cover_image_path,view_count,created_at').eq('publication_status','published').order('created_at',{ascending:false});
@@ -426,12 +450,7 @@
     const collections=releaseCache.filter(x=>x.release_type==='ep'||x.release_type==='album');
     const videos=releaseCache.filter(x=>x.release_type==='music_video');
 
-    // Trending is intentionally limited to the highest-viewed releases that have reached the threshold.
-    const trending=releaseCache.filter(x=>x.release_type!=='music_video'&&Number(x.view_count||0)>=MIN_TRENDING_VIEWS)
-      .sort((a,b)=>Number(b.view_count||0)-Number(a.view_count||0)||new Date(b.created_at)-new Date(a.created_at))
-      .slice(0,TRENDING_LIMIT);
-    audioGrid.innerHTML=trending.length?trending.map(releaseCard).join(''):'<p class="notice">No releases have reached '+MIN_TRENDING_VIEWS+' views yet. Keep listening and check back soon.</p>';
-    audioNotice.textContent=trending.length?'Showing the '+trending.length+' most-viewed releases with at least '+MIN_TRENDING_VIEWS+' views.':'Trending will appear automatically when releases reach '+MIN_TRENDING_VIEWS+' views.';
+    await loadDailyTrendingSong();
 
     // Put every single in the category chosen by the artist; do not mix categories together.
     const categoryMap=new Map();
@@ -474,7 +493,7 @@
       const socials=[artist.instagram_url,artist.facebook_url,artist.tiktok_url,artist.youtube_url].filter(Boolean);
       const contact=socials[0]||'';
       const location=[artist.district,artist.province,artist.country].filter(Boolean).join(', ')||'Location not added';
-      return `<article class="artist-card" data-artist-id="${escapeHTML(artist.id)}"><img class="artist-avatar" src="${escapeHTML(avatar)}" alt="${escapeHTML(artist.stage_name||'Artist')}" onerror="this.style.display='none'"><div class="artist-info"><h3>${escapeHTML(artist.stage_name||'Independent artist')} ${artist.verification_status==='verified'?'<span class="verified">✓</span>':''}</h3><p>${escapeHTML(location)}</p><p>${escapeHTML(artist.bio||'Artist on ZEDWESTMUSIC.COM')}</p><p><strong id="artist-follow-count-${escapeHTML(artist.id)}">${count.toLocaleString()}</strong> followers</p><div class="artist-buttons"><button type="button" class="${followed.has(artist.id)?'following':''}" onclick="toggleArtistFollow('${escapeHTML(artist.id)}',this)">${followed.has(artist.id)?'Following':'＋ Follow'}</button>${contact?`<a href="${escapeHTML(contact)}" target="_blank" rel="noopener">Contact / booking</a>`:'<span>Booking contact not added</span>'}</div></div></article>`;
+      return `<article class="artist-card" data-artist-id="${escapeHTML(artist.id)}"><img class="artist-avatar" src="${escapeHTML(avatar)}" alt="${escapeHTML(artist.stage_name||'Artist')}" onerror="this.style.display='none'"><div class="artist-info"><h3>${escapeHTML(artist.stage_name||'Independent artist')} ${artist.verification_status==='verified'?'<span class="verified-seal" aria-label="Verified artist" title="Verified artist">✓</span>':''}</h3><p>${escapeHTML(location)}</p><p>${escapeHTML(artist.bio||'Artist on ZEDWESTMUSIC.COM')}</p><div class="follower-count-box"><span>👥</span><strong id="artist-follow-count-${escapeHTML(artist.id)}">${count.toLocaleString()}</strong><span>Followers</span></div><div class="artist-buttons"><button type="button" class="${followed.has(artist.id)?'following':''}" onclick="toggleArtistFollow('${escapeHTML(artist.id)}',this)">${followed.has(artist.id)?'Following':'＋ Follow'}</button>${contact?`<a href="${escapeHTML(contact)}" target="_blank" rel="noopener">Contact / booking</a>`:'<span>Booking contact not added</span>'}</div></div></article>`;
     }));
     allBox.innerHTML=cards.join('');
     const groups=new Map();
@@ -623,6 +642,7 @@
     }).catch(()=>{statusEl.textContent='Could not reach Supabase. Check your internet connection and project settings.';statusEl.classList.add('bad');});
     loadPublicCatalogue();
     loadArtistDirectory();
+    window.setInterval(()=>{if(releaseCache.length)loadDailyTrendingSong();},60000);
   }else{
     statusEl.textContent=window.zedwestSupabaseError||'Supabase client could not be initialized.';
     statusEl.classList.add('bad');
