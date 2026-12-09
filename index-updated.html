@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101010" />
+  <meta name="description" content="Discover, stream and download music and videos on ZEDWESTMUSIC.COM." />
+  <title>ZEDWESTMUSIC.COM — Discover Music</title>
+  <meta name="zedwest-home-version" content="2026-12-09-continuous-trending-verified-artists">
+  <style>
+    :root{--bg:#101010;--surface:#191919;--surface2:#222;--text:#f7f7f7;--muted:#aaa;--accent:#e8bd62;--line:#333;--radius:18px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.5}
+    a{color:inherit;text-decoration:none}button,input{font:inherit}.wrap{width:min(1120px,92%);margin:auto}
+    header{position:sticky;top:0;z-index:10;background:rgba(16,16,16,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+    .nav{min-height:74px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.5px}.brand img{width:44px;height:44px;object-fit:cover;border-radius:50%;border:1px solid var(--accent)}.brand span{font-size:15px}.navlinks{display:flex;gap:20px;color:#ddd;font-size:14px}.navlinks a:hover{color:var(--accent)}.nav-actions{display:flex;gap:9px;align-items:center}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#17120a;font-weight:800;font-size:13px;cursor:pointer}.btn.outline{background:transparent;color:var(--accent)}.btn.small{padding:8px 12px}.menu{display:none;background:none;border:0;color:white;font-size:25px;cursor:pointer}.mobile-menu{display:none;position:absolute;right:4%;top:66px;min-width:210px;padding:10px;background:#191919;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 35px #000b}.mobile-menu.open{display:grid}.mobile-menu a{padding:10px 12px;border-radius:8px;color:#eee}.mobile-menu a:hover{background:#292319;color:var(--accent)}.artist-directory{display:grid;gap:24px}.location-group{border-top:1px solid var(--line);padding-top:18px}.location-group h3{color:var(--accent);margin:0 0 12px}.artist-card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:14px;display:flex;gap:12px;align-items:center;min-width:0}.artist-avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#332817;flex-shrink:0}.artist-info{min-width:0;flex:1}.artist-info h3{margin:0 0 3px;font-size:15px}.artist-info p{margin:0;color:var(--muted);font-size:12px}.artist-buttons{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.artist-buttons button,.artist-buttons a{border:1px solid var(--line);border-radius:9px;background:#252525;color:#eee;padding:7px 10px;font-size:11px;cursor:pointer}.artist-buttons .following{border-color:var(--accent);color:var(--accent)}.daily-trending-wrap{width:100%;max-width:560px}.daily-winner-ribbon{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 13px;border-radius:999px;background:linear-gradient(110deg,#6b4b13,#2b2110);border:1px solid #c79b43;color:#ffe1a0;font-size:11px;font-weight:900;letter-spacing:.7px}.daily-live-dot{width:8px;height:8px;border-radius:50%;background:#55e58b;box-shadow:0 0 0 0 #55e58b88;animation:livePulse 1.7s infinite}.daily-winner-card{border:1px solid #b78b37;border-radius:18px;box-shadow:0 0 0 1px #b78b3733,0 12px 32px #0008;overflow:hidden;background:linear-gradient(145deg,#211b10,#151515 55%)}.daily-winner-card .music-card{border:0;border-radius:0;background:transparent}.daily-winner-card .cover{height:220px}.daily-winner-card .card-body{padding:17px}.daily-winner-card .card-body h3{font-size:20px}.daily-winner-card .stats{font-size:12px}.trending-live-panel{border-top:1px solid #594728;padding:13px 14px 15px;background:linear-gradient(110deg,#211a0e,#171717)}.trending-live-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;color:#f6d58e;font-size:10px;font-weight:900;letter-spacing:1px;text-transform:uppercase}.trending-live-heading span:last-child{color:#9b927f;font-weight:600;letter-spacing:0;text-transform:none}.trending-stats-row{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px}.trending-stat{flex:1;min-width:105px;padding:9px 11px;border:1px solid #493a20;border-radius:11px;background:#17140f}.trending-stat strong{display:block;color:#fff;font-size:20px;line-height:1.15}.trending-stat small{color:#b8a985;font-size:10px}.trending-story-window{position:relative;overflow:hidden;border:1px solid #4b3b20;border-radius:9px;background:#111;padding:9px 0;white-space:nowrap}.trending-story-track{display:flex;width:max-content;animation:trendingMarquee 34s linear infinite}.trending-story-window:hover .trending-story-track,.trending-story-window:focus-within .trending-story-track{animation-play-state:paused}.trending-story-item{padding:0 24px;color:#e8d6ad;font-size:11px}.trending-story-item b{color:#f4c96e}.trending-story-item i{color:#8c7b59;font-style:normal;padding:0 8px}.trending-equalizer{display:inline-flex;align-items:center;gap:3px;height:17px;margin-right:7px;vertical-align:middle}.trending-equalizer span{width:3px;border-radius:4px;background:#e8bd62;animation:eqBounce .8s ease-in-out infinite alternate}.trending-equalizer span:nth-child(1){height:7px}.trending-equalizer span:nth-child(2){height:15px;animation-delay:.2s}.trending-equalizer span:nth-child(3){height:10px;animation-delay:.4s}.trending-equalizer span:nth-child(4){height:13px;animation-delay:.1s}@keyframes livePulse{70%{box-shadow:0 0 0 7px #55e58b00}100%{box-shadow:0 0 0 0 #55e58b00}}@keyframes trendingMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}@keyframes eqBounce{to{transform:scaleY(.35);opacity:.6}}@media(prefers-reduced-motion:reduce){.daily-live-dot,.trending-equalizer span{animation:none}.trending-story-track{animation:none;transform:none}.trending-story-window{overflow-x:auto}}.verified-seal{display:inline-grid;place-items:center;vertical-align:middle;margin-left:5px;width:17px;height:17px;background:#1877f2;color:#fff;clip-path:polygon(50% 0%,61% 7%,75% 3%,83% 15%,97% 25%,93% 39%,100% 50%,93% 61%,97% 75%,83% 83%,75% 97%,61% 93%,50% 100%,39% 93%,25% 97%,17% 83%,3% 75%,7% 61%,0% 50%,7% 39%,3% 25%,17% 17%,25% 3%,39% 7%);font-size:11px;font-weight:900;line-height:1}.follower-count-box{display:inline-flex;align-items:center;gap:7px;margin-top:9px;padding:7px 11px;border:1px solid #4b3b20;border-radius:11px;background:linear-gradient(135deg,#302513,#1d1a14);color:#f6d58e;font-size:12px}.follower-count-box strong{font-size:17px;color:#fff}
+    .hero{padding:64px 0 46px;background:radial-gradient(ellipse at 85% 15%,rgba(232,189,98,.17),transparent 38%),linear-gradient(120deg,#111,#17130c)}.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:35px;align-items:center}.eyebrow{color:var(--accent);font-weight:800;text-transform:uppercase;letter-spacing:2px;font-size:11px}.hero h1{font-size:clamp(38px,6vw,68px);line-height:1.03;margin:14px 0}.hero p{color:#c5c5c5;max-width:560px}.hero-buttons{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}.hero-art{min-height:290px;border:1px solid #57472a;border-radius:28px;background:linear-gradient(145deg,#302513,#111 65%);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.hero-art:before,.hero-art:after{content:"";position:absolute;border:1px solid rgba(232,189,98,.25);border-radius:50%;width:260px;height:260px}.hero-art:after{width:190px;height:190px}.hero-note{z-index:1;text-align:center;color:var(--accent);font-weight:900;font-size:clamp(22px,4vw,38px);letter-spacing:2px;text-shadow:0 8px 30px #000}
+    section{padding:38px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:18px}.section-head h2{margin:0;font-size:25px}.section-head p{margin:4px 0 0;color:var(--muted);font-size:13px}.see{color:var(--accent);font-size:13px}
+    .searchbar{display:flex;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:26px}.searchbar input{background:transparent;border:0;outline:0;color:white;width:100%}.search-results{display:none;margin-top:12px}.search-results.active{display:block}.search-results .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.search-results-heading{color:var(--accent);font-size:13px;margin:0 0 10px}.search-results-empty{color:var(--muted);font-size:13px;padding:12px 2px}
+    .genres{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}.genre{padding:19px 10px;border-radius:15px;background:linear-gradient(145deg,#292319,#1b1b1b);border:1px solid #3a3327;text-align:center;font-weight:800;font-size:13px}.genre span{display:block;font-size:25px;margin-bottom:7px}
+    .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.category-section{padding:18px 0 6px;border-top:1px solid var(--line);margin-top:12px}.category-section h3{margin:0 0 13px;font-size:19px;color:var(--accent)}.category-empty{color:var(--muted);font-size:13px}.music-card{background:var(--surface);border:1px solid var(--line);border-radius:17px;overflow:hidden}.cover{height:155px;background:linear-gradient(135deg,#4b3518,#171717 65%);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:38px;position:relative}.cover.video{background:linear-gradient(135deg,#17394a,#171717 70%)}.tag{position:absolute;left:10px;top:10px;background:#111d;color:var(--accent);border:1px solid #80632e;padding:4px 8px;border-radius:20px;font-size:10px}.card-body{padding:13px}.card-body h3{font-size:15px;margin:0 0 3px}.sub{color:var(--muted);font-size:12px}.stats{display:flex;gap:12px;color:var(--muted);font-size:11px;margin-top:10px}.card-actions{display:flex;gap:8px;margin-top:13px}.card-actions button{flex:1;border:1px solid var(--line);border-radius:9px;background:#252525;color:#eee;padding:8px;font-size:11px;cursor:pointer}
+    .artist-box{display:flex;align-items:center;gap:15px;background:var(--surface);border:1px solid var(--line);padding:13px;border-radius:14px}.avatar{width:55px;height:55px;border-radius:50%;background:#3c3020;display:grid;place-items:center;color:var(--accent);font-size:22px}.artist-box .sub{flex:1}.verified{color:#3195ff;font-weight:bold}
+    .upload-cta{background:linear-gradient(110deg,#302513,#191919);border:1px solid #594728;border-radius:22px;padding:27px;display:flex;justify-content:space-between;align-items:center;gap:20px}.upload-cta h2{margin:0 0 5px}.upload-cta p{margin:0;color:#c0b8aa;font-size:13px}
+    .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.contact{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:18px}.contact h3{margin:0 0 5px;font-size:16px}.contact p{margin:0 0 12px;color:var(--muted);font-size:13px}
+    footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:12px}.footer-inner{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+    .notice{font-size:11px;color:#999;margin-top:18px}.connection{display:none!important;font-size:11px;color:#aaa;margin-top:8px}.connection.ok{color:#79d69a}.connection.bad{color:#ff9b91}
+    .detail-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:100;display:none;overflow:auto;padding:24px 12px}.detail-backdrop.open{display:block}.detail-page{max-width:760px;margin:30px auto;background:#191919;border:1px solid #554629;border-radius:18px;padding:22px;position:relative}.detail-close{position:absolute;right:14px;top:12px;border:1px solid #555;background:#222;color:#fff;border-radius:50%;width:38px;height:38px;font-size:20px}.detail-page h2{padding-right:42px}.detail-media{width:100%;max-height:440px;margin-top:16px;background:#050505;border-radius:12px}.release-open{cursor:pointer}.release-open:focus{outline:2px solid var(--accent);outline-offset:3px}
+    .auth-panel{display:grid;gap:10px;max-width:520px}.auth-panel input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#111;color:#fff}.auth-actions{display:flex;gap:10px;flex-wrap:wrap}
+    .auth-status{display:none;margin:4px 0 0;padding:11px 13px;border:1px solid #554629;border-radius:10px;background:#211b10;color:#f1d28c;font-size:13px;line-height:1.45}
+    .auth-status.show{display:block}.auth-status.error{border-color:#713b36;background:#261615;color:#ffaaa1}
+    .btn:disabled{opacity:.65;cursor:not-allowed}
+    .engagement{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+    .engagement button{border:1px solid #594728;background:#211b10;color:#f1d28c;border-radius:999px;padding:9px 14px;cursor:pointer;font-size:13px}
+    .engagement button.liked{background:#6b2632;border-color:#a94d5b;color:#fff}
+    .comments-panel{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+    .comments-panel h3{margin:0 0 12px}
+    .comment-form{display:grid;gap:9px;margin:12px 0 18px}
+    .comment-form textarea{width:100%;min-height:86px;resize:vertical;padding:12px;border-radius:10px;border:1px solid var(--line);background:#111;color:#fff;font:inherit}
+    .comment-item{padding:12px 0;border-bottom:1px solid #303030}
+    .comment-item strong{font-size:13px}
+    .comment-item p{margin:5px 0 0;color:#ddd;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+    .engagement-message{font-size:12px;color:var(--accent);min-height:18px}
+
+    .auth-spinner{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:authSpin .7s linear infinite}
+    @keyframes authSpin{to{transform:rotate(360deg)}}
+
+    .dash-wrap{display:grid;gap:16px}.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.dash-card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:18px;min-width:0}.dash-card h3{margin:0 0 10px}.dash-card input,.dash-card textarea,.dash-card select{width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:#111;color:#fff;margin:4px 0 10px}.dash-card textarea{min-height:90px;resize:vertical}.dash-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.dash-item{padding:12px;border:1px solid var(--line);border-radius:11px;margin:9px 0;background:#141414}.dash-item p{margin:4px 0;color:var(--muted);font-size:12px}.dash-status{font-size:12px;color:var(--accent)}.dash-hidden{display:none!important}
+    @media(max-width:800px){.navlinks{display:none}.menu{display:block}.hero-grid{grid-template-columns:1fr}.hero{padding-top:42px}.hero-art{min-height:210px}.genres{grid-template-columns:repeat(3,1fr)}.cards{grid-template-columns:repeat(2,1fr)}.cover{height:130px}}
+    @media(max-width:460px){.search-results .cards{grid-template-columns:1fr}.brand span{font-size:12px}.nav-actions .outline{display:none}.genres{gap:8px}.genre{padding:14px 5px;font-size:11px}.cards{gap:10px}.card-body{padding:10px}.upload-cta{align-items:flex-start;flex-direction:column}.contact-grid{grid-template-columns:1fr}.hero-buttons .btn{width:100%}}
+      .footer-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    @media(max-width:640px){.footer-actions{margin-top:10px}.footer-inner{gap:12px;align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="brand" href="#home"><img src="zedwestmusic-logo.jpg" alt="ZEDWESTMUSIC logo" onerror="this.style.display='none'"><span>ZEDWESTMUSIC.COM</span></a>
+  <nav class="navlinks"><a href="#home">Home</a><a href="#music-categories">Genres</a><a href="#trending">Trending</a><a href="#videos">Videos</a><a href="#artists">Artists</a><a href="#kalabo-artists">Kalabo</a></nav>
+  <div class="nav-actions"><a class="btn outline small" href="#upload">Upload music</a><button class="menu" id="mobileMenuButton" aria-label="Open navigation menu" aria-expanded="false" type="button">☰</button></div>
+  <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation"><a href="#home">Home</a><a href="#genres">Genres</a><a href="#trending">Trending</a><a href="#videos">Videos</a><a href="#artists">Artists</a><a href="#location-artists">Artists by location</a><a href="#upload">Upload music</a><a href="#account" onclick="showAccountPanel(event)">Login / Sign up</a><a href="#" onclick="copyWebsiteLink(event)">🔗 Copy website link</a></nav>
+</div></header>
+<main>
+<section class="hero" id="home"><div class="wrap hero-grid"><div><div class="eyebrow">Your home for great music</div><h1>Discover.<br><span style="color:var(--accent)">Stream. Enjoy.</span></h1><p>Find fresh sounds, explore music genres, discover talented artists and enjoy audio and video releases on ZEDWESTMUSIC.COM.</p><div class="hero-buttons"><a class="btn" href="#trending">Explore music</a><a class="btn outline" href="#upload">Upload your music</a></div><div class="searchbar"><span>⌕</span><input id="searchInput" type="search" placeholder="Search songs, artists or genres..." oninput="filterCards()"></div><div id="searchResults" class="search-results" aria-live="polite"></div><div id="connectionStatus" class="connection">Checking database connection…</div></div><div class="hero-art"><div class="hero-note">ZEDWEST<br>MUSIC.COM</div></div></div></section>
+<section id="genres"><div class="wrap"><div class="section-head"><div><h2>Explore genres</h2><p>Find the sound that matches your mood.</p></div></div><div class="genres"><a class="genre" href="#music-categories"><span>🎤</span>Afrobeats</a><a class="genre" href="#music-categories"><span>🎧</span>Hip-Hop</a><a class="genre" href="#music-categories"><span>🙏</span>Gospel</a><a class="genre" href="#music-categories"><span>🪘</span>Amapiano</a><a class="genre" href="#music-categories"><span>💜</span>R&amp;B</a><a class="genre" href="#music-categories"><span>🔥</span>Dancehall</a></div></div></section>
+<section id="trending"><div class="wrap"><div class="section-head"><div><h2>Trending Song</h2><p>The song with the highest total recorded views holds the top spot until another song overtakes it.</p></div><a class="see" href="#upload">Submit your music →</a></div><div id="audioCards" class="daily-trending-wrap"><p class="notice">Finding the current trending song…</p></div><p class="notice" id="audioNotice">The chart updates automatically. The top song stays here until another song earns more total views.</p></div></section>
+<section id="music-categories"><div class="wrap"><div class="section-head"><div><h2>Browse songs by category</h2><p>Every published single is listed under the category selected by its artist.</p></div></div><div id="categorySections"><p class="notice">Loading music categories…</p></div></div></section>
+<section id="collections"><div class="wrap"><div class="section-head"><div><h2>EPs &amp; Albums</h2><p>Longer projects are kept separate from individual songs.</p></div></div><div class="cards" id="collectionCards"><p class="notice">Loading EPs and albums…</p></div><p class="notice" id="collectionNotice">Published EPs and albums will appear here.</p></div></section>
+<section id="videos"><div class="wrap"><div class="section-head"><div><h2>Music videos</h2><p>Watch published music videos from artists.</p></div></div><div class="cards" id="videoCards"><p class="notice">Loading published videos…</p></div><p class="notice" id="videoNotice">Published music videos will appear here.</p></div></section>
+<section id="artists"><div class="wrap"><div class="section-head"><div><h2>Discover artists</h2><p>Explore artist profiles, follow your favourites and contact artists about bookings.</p></div></div><div id="artistDirectory" class="artist-directory"><p class="notice">Loading artist profiles…</p></div><p class="notice">Sign in or create a free account to follow artists. Artist profiles appear here automatically when they are saved.</p></div></section>
+<section id="location-artists"><div class="wrap"><div class="section-head"><div><h2>Discover artists by location</h2><p>Artists are grouped automatically using the country, province and district in their profiles.</p></div></div><div id="locationArtistDirectory" class="artist-directory"><p class="notice">Loading location categories…</p></div></div></section>
+
+<section id="upload"><div class="wrap">
+  <div class="upload-cta"><div><h2>Are you an artist?</h2><p>Create a free account to build your artist page and submit music. Uploading is paid; browsing and listening are free.</p></div><a class="btn" href="#account" onclick="showAccountPanel(event)">Start uploading</a></div>
+  <div class="contact-grid" style="margin-top:15px">
+    <div class="contact"><h3>Need help uploading?</h3><p>If you don't have an account or need assistance, contact our upload support team.</p><a class="btn small" style="background:#168a4a;border-color:#168a4a;color:white" href="https://wa.me/260974294479" target="_blank" rel="noopener">Contact us on 0974294479</a></div>
+    <div class="contact"><h3>Contact the developers</h3><p>Report website issues or contact the development team.</p><a class="btn outline small" href="https://wa.me/260764405414" target="_blank" rel="noopener">WhatsApp 0764405414</a><p style="margin-top:10px">Facebook: <strong>Sky walker Yrn</strong></p></div>
+  </div>
+  <p class="notice">Upload prices: Audio K30 · Video K60 · EP K100 · Album K150. Blue artist verification: K30, subject to admin approval.</p>
+  <div class="contact" style="margin-top:18px">
+    <h3>Artist upload details</h3>
+    <p>These are the details every artist will choose when submitting a release. Actual file upload, payment approval and publishing will be connected to the secure backend in the next stage.</p>
+    <form id="releaseDetailsForm" class="auth-panel">
+      <label for="releaseTitle">Song or release title</label><input id="releaseTitle" required maxlength="120" placeholder="Enter song title">
+      <label for="releaseType">Release type</label><select id="releaseType" required><option value="">Choose release type</option><option>Single audio song</option><option>Music video</option><option>EP</option><option>Album</option></select>
+      <label for="musicCategory">Music category</label><select id="musicCategory" required><option value="">Choose category</option><option>Afrobeats</option><option>Hip-Hop</option><option>Gospel</option><option>Amapiano</option><option>R&amp;B</option><option>Dancehall</option><option>Reggae</option><option>Traditional / Folk</option><option>Pop</option><option>Other</option></select>
+      <label for="musicGenre">Genre / subgenre</label><select id="musicGenre" required><option value="">Choose a category first</option></select>
+      <label for="artistCountry">Country</label><select id="artistCountry" required><option value="">Choose country</option><option value="Zambia">Zambia</option><option value="Other">Other country (to be added)</option></select>
+      <label for="artistProvince">Province / region</label><select id="artistProvince" required><option value="">Choose province</option><option>Central</option><option>Copperbelt</option><option>Eastern</option><option>Luapula</option><option>Lusaka</option><option>Muchinga</option><option>Northern</option><option>North-Western</option><option>Southern</option><option>Western</option><option>Other / outside Zambia</option></select>
+      <label for="artistDistrict">District</label><input id="artistDistrict" required placeholder="e.g. Kalabo">
+      <label for="artistTown">Town / city</label><input id="artistTown" placeholder="Enter town or city">
+      <label for="releaseMedia">Song or music video file</label><input id="releaseMedia" type="file" accept="audio/*,video/*" required>
+      <label for="releaseArtwork">Cover artwork / video thumbnail (optional)</label><input id="releaseArtwork" type="file" accept="image/jpeg,image/png,image/webp">
+      <p class="notice">Add JPG, PNG or WebP artwork. It will appear on the release card when the release is published. Your media and artwork are saved with pending status for payment and review. One audio/video file is accepted per release in this upload version.</p>
+      <button class="btn" id="uploadReleaseButton" type="submit">Upload release</button>
+      <p id="releaseFormMessage" class="notice" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</div></section>
+
+
+
+
+<section id="account" style="display:none"><div class="wrap"><div class="section-head"><div><h2>Join ZEDWESTMUSIC</h2><p>Free accounts let users follow artists, like and comment. Artist uploads require an account.</p></div></div><div class="contact-grid"><div class="contact"><h3>Create an account</h3><p>Register with your email address and a password.</p><div class="auth-panel"><input id="signupStageName" type="text" maxlength="80" autocomplete="nickname" placeholder="Artist / display name (optional)"><input id="signupEmail" type="email" autocomplete="email" placeholder="Email address"><input id="signupPassword" type="password" autocomplete="new-password" placeholder="Password (at least 6 characters)"><div class="auth-actions"><button class="btn" id="signupButton" type="button">Sign up free</button></div><p id="signupMessage" class="auth-status" role="status" aria-live="polite"></p></div></div><div class="contact"><h3>Already registered?</h3><p>Sign in to your account.</p><div class="auth-panel"><input id="loginEmail" type="email" autocomplete="email" placeholder="Email address"><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password"><div class="auth-actions"><button class="btn outline" id="loginButton" type="button">Login</button><button class="btn outline" id="logoutButton" type="button">Log out</button></div><p id="loginMessage" class="auth-status" role="status" aria-live="polite"></p></div></div></div></div></section>
+</main>
+<div id="releaseDetail" class="detail-backdrop" role="dialog" aria-modal="true" aria-label="Music release details" onclick="if(event.target===this)closeReleaseDetail()"><div class="detail-page"><button class="detail-close" type="button" aria-label="Close" onclick="closeReleaseDetail()">×</button><div id="releaseDetailContent"></div></div></div>
+<footer><div class="wrap footer-inner"><span>© <span id="year"></span> ZEDWESTMUSIC.COM. All rights reserved. Developed by <strong>Sky walker Yrn</strong> · <a href="https://wa.me/260764405414" target="_blank" rel="noopener">WhatsApp 0764405414</a></span><span class="footer-actions">Discover · Stream · Enjoy · <button class="btn outline small" type="button" onclick="copyWebsiteLink()">🔗 Copy website link</button></span></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // ZEDWESTMUSIC browser connection.
+  // This is a publishable key, intended for browser use; never put a secret/service_role key here.
+  (function () {
+    const projectUrl = "https://xclnkxwnqkwjdftlpdcy.supabase.co";
+    const publishableKey = "sb_publishable_dVQpukdRvq6cYeQGdQAC_A_XFuZYk39";
+
+    if (!window.supabase || typeof window.supabase.createClient !== "function") {
+      console.error("Supabase JS library did not load. Check internet access or the CDN.");
+      window.zedwestSupabaseError = "Supabase library did not load. Check your internet connection.";
+      return;
+    }
+
+    try {
+      window.zedwestSupabase = window.supabase.createClient(projectUrl, publishableKey);
+      console.log("ZEDWESTMUSIC Supabase client initialized.");
+    } catch (error) {
+      console.error("ZEDWESTMUSIC Supabase initialization failed:", error);
+      window.zedwestSupabaseError = error.message || "Supabase initialization failed.";
+    }
+  })();
+</script>
+<script>
+  function showAccountPanel(event) {
+  if (event) event.preventDefault();
+
+  const accountPanel = document.getElementById('account');
+
+  if (!accountPanel) return;
+
+  accountPanel.style.display = 'block';
+  accountPanel.scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
+  }
+  document.getElementById('year').textContent=new Date().getFullYear();
+  const mobileMenuButton=document.getElementById('mobileMenuButton');
+  const mobileMenu=document.getElementById('mobileMenu');
+  mobileMenuButton.addEventListener('click',()=>{const open=mobileMenu.classList.toggle('open');mobileMenuButton.setAttribute('aria-expanded',String(open));mobileMenuButton.textContent=open?'×':'☰';});
+  mobileMenu.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{mobileMenu.classList.remove('open');mobileMenuButton.setAttribute('aria-expanded','false');mobileMenuButton.textContent='☰';}));
+  document.addEventListener('click',event=>{if(!mobileMenu.contains(event.target)&&!mobileMenuButton.contains(event.target)){mobileMenu.classList.remove('open');mobileMenuButton.setAttribute('aria-expanded','false');mobileMenuButton.textContent='☰';}});
+
+  const genreChoices = {
+    "Afrobeats":["Afropop","Afro-fusion","Afro-soul"],
+    "Hip-Hop":["Rap","Trap","Boom bap","Drill"],
+    "Gospel":["Contemporary Gospel","Worship","Praise","Traditional Gospel"],
+    "Amapiano":["Private School Amapiano","Vocal Amapiano","Instrumental Amapiano"],
+    "R&B":["Contemporary R&B","Soul","Neo-soul"],
+    "Dancehall":["Reggae Dancehall","Modern Dancehall"],
+    "Reggae":["Roots Reggae","Lovers Rock","Dub"],
+    "Traditional / Folk":["Traditional","Folk fusion"],
+    "Pop":["Pop","Afropop"],
+    "Other":["Other"]
+  };
+  const categorySelect=document.getElementById('musicCategory');
+  const genreSelect=document.getElementById('musicGenre');
+  categorySelect.addEventListener('change',()=>{
+    const choices=genreChoices[categorySelect.value]||[];
+    genreSelect.innerHTML='<option value="">Choose genre</option>'+choices.map(g=>'<option>'+g+'</option>').join('');
+  });
+  const releaseFees={ 'Single audio song':30, 'Music video':60, 'EP':100, 'Album':150 };
+  document.getElementById('releaseDetailsForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const message=document.getElementById('releaseFormMessage');
+    const button=document.getElementById('uploadReleaseButton');
+    const client=window.zedwestSupabase;
+    if(!client){message.textContent='Supabase is not ready: '+(window.zedwestSupabaseError||'connection setup failed')+'.';return;}
+    const {data:{user},error:authError}=await client.auth.getUser();
+    if(authError||!user){
+  message.textContent='Please create an account or log in before uploading.';
+  showAccountPanel();
+  return;
+    }
+    const file=document.getElementById('releaseMedia').files[0];
+    if(!file){message.textContent='Choose an audio or video file first.';return;}
+    const selectedType=document.getElementById('releaseType').value;
+    const releaseType=selectedType==='Music video'?'music_video':selectedType==='EP'?'ep':selectedType==='Album'?'album':'single_audio';
+    const isVideo=releaseType==='music_video';
+    if(isVideo&&!file.type.startsWith('video/')){message.textContent='For Music video, please select a video file.';return;}
+    if(!isVideo&&!file.type.startsWith('audio/')){message.textContent='For audio, EP or album, please select an audio file.';return;}
+    if(file.size>100*1024*1024){message.textContent='This first upload version supports files up to 100 MB.';return;}
+    const artwork=document.getElementById('releaseArtwork').files[0];
+    if(artwork && !['image/jpeg','image/png','image/webp'].includes(artwork.type)){message.textContent='Artwork must be JPG, PNG or WebP.';return;}
+    if(artwork && artwork.size>10*1024*1024){message.textContent='Artwork must be 10 MB or smaller.';return;}
+    const country=document.getElementById('artistCountry').value;
+    if(country==='Other'){message.textContent='Please choose Zambia for now. International country and region lists will be added in the next location upgrade.';return;}
+    const province=document.getElementById('artistProvince').value;
+    const district=document.getElementById('artistDistrict').value.trim();
+    const town=document.getElementById('artistTown').value.trim();
+    const fee=releaseFees[selectedType]||30;
+    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+    const stamp=Date.now();
+    const storagePath=user.id+'/'+stamp+'_'+safeName;
+    let artworkPath=null;
+    button.disabled=true;button.textContent='Uploading…';message.textContent='Preparing your artist profile and uploading your song/video and artwork. Please keep this page open.';
+    try{
+      // The release INSERT policy requires the artist profile to exist first.
+      const profileName=(user.user_metadata?.stage_name||user.email?.split('@')[0]||'Artist').trim();
+      const {error:profileError}=await client.from('artist_profiles').upsert({
+        id:user.id,stage_name:profileName,country,province,district,town:town||null
+      },{onConflict:'id'});
+      if(profileError)throw profileError;
+      const {error:storageError}=await client.storage.from('music-media').upload(storagePath,file,{upsert:false,contentType:file.type||undefined});
+      if(storageError)throw storageError;
+      if(artwork){
+        const artworkName=artwork.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+        artworkPath=user.id+'/artwork_'+stamp+'_'+artworkName;
+        const {error:artworkError}=await client.storage.from('music-media').upload(artworkPath,artwork,{upsert:false,contentType:artwork.type});
+        if(artworkError)throw artworkError;
+      }
+      const {error:insertError}=await client.from('music_releases').insert({
+        artist_id:user.id,
+        title:document.getElementById('releaseTitle').value.trim(),
+        release_type:releaseType,
+        category:categorySelect.value,
+        subgenre:genreSelect.value,
+        country,province,district,town,
+        media_path:storagePath,
+        cover_image_path:artworkPath,
+        publication_status:'pending',
+        upload_fee_kwacha:fee
+      });
+      if(insertError){await client.storage.from('music-media').remove(artworkPath?[storagePath,artworkPath]:[storagePath]);throw insertError;}
+      const location=(district.toLowerCase()==='kalabo'&&province==='Western'&&country==='Zambia')?'Kalabo artist review queue':'general artist review queue';
+      message.textContent='Upload received successfully with '+(artwork?'artwork':'no artwork')+' and saved as pending. Fee: K'+fee+'. It is in the '+location+' and is not public until payment and admin approval.';
+      e.target.reset();genreSelect.innerHTML='<option value="">Choose a category first</option>';
+    }catch(err){console.error('ZEDWEST upload failed:',err);message.textContent='Upload failed: '+(err.message||'Please try again.');}
+    finally{button.disabled=false;button.textContent='Upload release';}
+  });
+
+  function filterCards(){
+    const input=document.getElementById('searchInput');
+    const q=input.value.trim().toLowerCase();
+    document.querySelectorAll('.searchable').forEach(card=>{card.style.display=!q||card.innerText.toLowerCase().includes(q)?'':'none';});
+    const resultsBox=document.getElementById('searchResults');
+    if(!resultsBox)return;
+    if(!q){resultsBox.classList.remove('active');resultsBox.innerHTML='';return;}
+    const matches=releaseCache.filter(item=>[item.title,item.artistName,item.category,item.subgenre,item.release_type].filter(Boolean).join(' ').toLowerCase().includes(q)).slice(0,12);
+    resultsBox.classList.add('active');
+    resultsBox.innerHTML='<h3 class="search-results-heading">Search results ('+matches.length+(matches.length===12?'+':'')+')</h3>'+(matches.length?'<div class="cards">'+matches.map(releaseCard).join('')+'</div>':'<p class="search-results-empty">No songs or videos found. Try another title, artist or genre.</p>');
+  }
+  const statusEl=document.getElementById('connectionStatus');
+  const signupMessage=document.getElementById('signupMessage');
+  const loginMessage=document.getElementById('loginMessage');
+  function showAuthMessage(target,message,isError=false){
+    target.textContent=message;
+    target.classList.add('show');
+    target.classList.toggle('error',!!isError);
+  }
+  function setAuthLoading(button,isLoading,label){
+    if(isLoading){
+      button.dataset.originalLabel=button.textContent;
+      button.disabled=true;
+      button.innerHTML='<span class="auth-spinner" aria-hidden="true"></span>'+label;
+      button.setAttribute('aria-busy','true');
+    }else{
+      button.disabled=false;
+      button.textContent=button.dataset.originalLabel||label;
+      button.removeAttribute('aria-busy');
+    }
+  }
+
+  // Public catalogue and YouTube-style page-open views
+  const audioGrid=document.getElementById('audioCards');
+  const videoGrid=document.getElementById('videoCards');
+  const collectionGrid=document.getElementById('collectionCards');
+  const categorySections=document.getElementById('categorySections');
+  const audioNotice=document.getElementById('audioNotice');
+  const videoNotice=document.getElementById('videoNotice');
+  const collectionNotice=document.getElementById('collectionNotice');
+  let releaseCache=[];
+  const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  function getGuestSessionId(){
+    const key='zedwestmusic_guest_viewer_id';
+    let id=localStorage.getItem(key);
+    if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():('xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)}));localStorage.setItem(key,id);}
+    return id;
+  }
+  function mediaIsDirectURL(path){return typeof path==='string' && /^https?:\/\//i.test(path);}
+
+  let currentUser=null;
+  const engagementCache={};
+  async function refreshCurrentUser(){
+    if(!window.zedwestSupabase)return null;
+    const {data,error}=await window.zedwestSupabase.auth.getUser();
+    currentUser=(!error&&data&&data.user)?data.user:null;
+    return currentUser;
+  }
+  async function loadEngagementSummaries(){
+    if(!window.zedwestSupabase||!releaseCache.length)return;
+    const ids=releaseCache.map(item=>item.id);
+    const client=window.zedwestSupabase;
+    const [likesResult,commentsResult,userResult]=await Promise.all([
+      client.from('music_likes').select('release_id,user_id').in('release_id',ids),
+      client.from('music_comments').select('release_id').eq('moderation_status','approved').in('release_id',ids),
+      client.auth.getUser()
+    ]);
+    currentUser=(!userResult.error&&userResult.data?.user)?userResult.data.user:null;
+    ids.forEach(id=>engagementCache[id]={likes:0,comments:0,liked:false});
+    if(!likesResult.error)(likesResult.data||[]).forEach(row=>{
+      if(engagementCache[row.release_id]){
+        engagementCache[row.release_id].likes++;
+        if(currentUser&&row.user_id===currentUser.id)engagementCache[row.release_id].liked=true;
+      }
+    });
+    if(!commentsResult.error)(commentsResult.data||[]).forEach(row=>{
+      if(engagementCache[row.release_id])engagementCache[row.release_id].comments++;
+    });
+    releaseCache.forEach(item=>{
+      const stats=engagementCache[item.id]||{likes:0,comments:0,liked:false};
+      const likes=document.getElementById('likes-'+item.id);
+      const comments=document.getElementById('comments-'+item.id);
+      if(likes)likes.textContent=stats.likes.toLocaleString();
+      if(comments)comments.textContent=stats.comments.toLocaleString();
+    });
+  }
+  function engagementFor(id){return engagementCache[id]||{likes:0,comments:0,liked:false};}
+  async function toggleReleaseLike(id){
+    const client=window.zedwestSupabase;
+    if(!client){alert('The account service is not connected.');return;}
+    const user=await refreshCurrentUser();
+    if(!user){closeReleaseDetail();showAccountPanel();alert('Please log in or create a free account to like this release. After logging in, open the release again to like it.');return;}
+    const stats=engagementFor(id);
+    const button=document.getElementById('likeButton-'+id);
+    if(button)button.disabled=true;
+    try{
+      if(stats.liked){
+        const {error}=await client.from('music_likes').delete().eq('release_id',id).eq('user_id',user.id);
+        if(error)throw error;
+        stats.likes=Math.max(0,stats.likes-1);stats.liked=false;
+      }else{
+        const {error}=await client.from('music_likes').insert({release_id:id,user_id:user.id});
+        if(error)throw error;
+        stats.likes++;stats.liked=true;
+      }
+      engagementCache[id]=stats;
+      if(button){button.classList.toggle('liked',stats.liked);button.setAttribute('aria-pressed',String(stats.liked));button.innerHTML=(stats.liked?'♥ Liked':'♡ Like')+' · <span id="detailLikeCount">'+stats.likes.toLocaleString()+'</span>';}
+      const cardLikes=document.getElementById('likes-'+id);
+      if(cardLikes)cardLikes.textContent=stats.likes.toLocaleString();
+    }catch(error){
+      console.error('Like update failed:',error);
+      alert('Could not update your like: '+(error.message||'Please try again.'));
+    }finally{if(button)button.disabled=false;}
+  }
+  async function loadReleaseComments(id){
+    const client=window.zedwestSupabase;
+    const list=document.getElementById('commentList-'+id);
+    if(!client||!list)return;
+    list.innerHTML='<p class="notice">Loading comments…</p>';
+    const {data:comments,error}=await client.from('music_comments')
+      .select('id,user_id,comment,created_at')
+      .eq('release_id',id).eq('moderation_status','approved')
+      .order('created_at',{ascending:false}).limit(50);
+    if(error){list.innerHTML='<p class="notice">Comments are temporarily unavailable.</p>';console.warn('Comment load failed:',error);return;}
+    if(!comments||!comments.length){list.innerHTML='<p class="notice">No comments yet. Be the first to comment.</p>';return;}
+    const userIds=[...new Set(comments.map(row=>row.user_id).filter(Boolean))];
+    let profileMap={};
+    if(userIds.length){
+      // Profile RLS may hide non-artist listeners; those commenters are safely shown as "Listener".
+      const {data:profiles}=await client.from('profiles').select('id,display_name,username,avatar_url').in('id',userIds);
+      (profiles||[]).forEach(profile=>profileMap[profile.id]=profile.display_name||profile.username||'Listener');
+    }
+    list.innerHTML=comments.map(row=>{
+      const author=profileMap[row.user_id]||'Listener';
+      const date=row.created_at?new Date(row.created_at).toLocaleDateString():'';
+      return `<div class="comment-item"><strong>${escapeHTML(author)}${date?' · '+escapeHTML(date):''}</strong><p>${escapeHTML(row.comment)}</p></div>`;
+    }).join('');
+  }
+  async function submitReleaseComment(id){
+    const client=window.zedwestSupabase;
+    const field=document.getElementById('commentInput-'+id);
+    const message=document.getElementById('commentMessage-'+id);
+    const button=document.getElementById('commentSubmit-'+id);
+    const comment=field?.value.trim()||'';
+    if(!comment){if(message)message.textContent='Write a comment first.';return;}
+    if(comment.length>2000){if(message)message.textContent='Comments must be 2,000 characters or fewer.';return;}
+    const user=await refreshCurrentUser();
+    if(!user){closeReleaseDetail();showAccountPanel();if(message)message.textContent='Please log in or create a free account to comment. After logging in, reopen this release.';return;}
+    if(button)button.disabled=true;
+    if(message)message.textContent='Submitting your comment…';
+    try{
+      const {error}=await client.from('music_comments').insert({
+        user_id:user.id,release_id:id,comment,moderation_status:'approved'
+      });
+      if(error)throw error;
+      field.value='';
+      if(message)message.textContent='Your comment is now published.';
+      await loadReleaseComments(id);
+      const stats=engagementFor(id);stats.comments=(stats.comments||0)+1;engagementCache[id]=stats;
+      const detailCount=document.getElementById('detailCommentCount');if(detailCount)detailCount.textContent=stats.comments.toLocaleString();
+      const cardCount=document.getElementById('comments-'+id);if(cardCount)cardCount.textContent=stats.comments.toLocaleString();
+    }catch(error){
+      console.error('Comment submission failed:',error);
+      if(message)message.textContent='Could not submit comment: '+(error.message||'Please try again.');
+    }finally{if(button)button.disabled=false;}
+  }
+
+  function releaseCard(item){
+    const isVideo=item.release_type==='music_video';
+    const artist=item.artistName||'Independent artist';
+    const genre=[item.category,item.subgenre].filter(Boolean).join(' · ');
+    const coverStyle=item.cover_url?` style="background-image:linear-gradient(#0002,#0005),url('${escapeHTML(item.cover_url)}');background-size:cover;background-position:center"`:'';
+    return `<article class="music-card searchable release-open" tabindex="0" role="button" aria-label="Open ${escapeHTML(item.title)}" onclick="openRelease('${item.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRelease('${item.id}')}" data-release-id="${item.id}"><div class="cover ${isVideo?'video':''}"${coverStyle}><span class="tag">${isVideo?'VIDEO':'AUDIO'}</span>${item.cover_url?'':(isVideo?'▶':'♫')}</div><div class="card-body"><h3>${escapeHTML(item.title)}</h3><div class="sub">${escapeHTML(artist)}${genre?' · '+escapeHTML(genre):''}</div><div class="stats"><span>◉ <strong id="views-${item.id}">${Number(item.view_count||0).toLocaleString()}</strong> views</span><span>♥ <strong id="likes-${item.id}">${engagementFor(item.id).likes.toLocaleString()}</strong></span><span>💬 <strong id="comments-${item.id}">${engagementFor(item.id).comments.toLocaleString()}</strong></span></div><div class="card-actions"><button type="button" onclick="event.stopPropagation();openRelease('${item.id}')">${isVideo?'▶ Watch':'▶ Listen'}</button><button type="button" onclick="event.stopPropagation();downloadRelease('${item.id}')">↓ Download</button><button type="button" onclick="event.stopPropagation();shareRelease('${item.id}')">Share</button></div></div></article>`;
+  }
+  async function loadTrendingSong(){
+    if(!window.zedwestSupabase)return;
+    if(!audioGrid.children.length)audioGrid.innerHTML='<p class="notice">Finding the current trending song…</p>';
+    const {data,error}=await window.zedwestSupabase.rpc('get_top_trending_song');
+    if(error){
+      console.warn('Daily trending lookup failed:',error);
+      audioGrid.innerHTML='<p class="notice">The trending song could not be loaded. Please refresh later.</p>';
+      audioNotice.textContent='Trending is temporarily unavailable.';
+      return;
+    }
+    const winner=(data||[])[0];
+    if(!winner){
+      audioGrid.innerHTML='<p class="notice">No published audio singles are available to rank yet. Check back when music is published.</p>';
+      audioNotice.textContent='The chart updates automatically. The top song stays here until another song earns more total views.';
+      return;
+    }
+    const item=releaseCache.find(x=>x.id===winner.release_id);
+    if(!item){
+      audioGrid.innerHTML='<p class="notice">Today’s winner is being prepared. Please refresh in a moment.</p>';
+      return;
+    }
+    const totalViews=Number(winner.total_views??item.view_count??0);
+    const genre=[item.category,item.subgenre].filter(Boolean).join(' · ')||'Independent release';
+    const title=escapeHTML(item.title||'Untitled song');
+    const artist=escapeHTML(item.artistName||'Independent artist');
+    const safeGenre=escapeHTML(genre);
+    const story='CURRENT #1 SONG <b>'+title+'</b> by <b>'+artist+'</b><i>✦</i><b class="trending-total-count">'+totalViews.toLocaleString()+'</b> total recorded views<i>✦</i> '+safeGenre+'<i>✦</i> This track leads the published audio singles chart<i>✦</i> It stays on top until another song earns more total views<i>✦</i> The chart refreshes automatically';
+    const ticker='<div class="trending-story-window" role="region" aria-label="Auto-scrolling song facts"><div class="trending-story-track"><span class="trending-story-item">'+story+'</span><span class="trending-story-item" aria-hidden="true">'+story+'</span></div></div>';
+    const stats='<div class="trending-live-panel"><div class="trending-live-heading"><span><i class="daily-live-dot" style="display:inline-block;margin-right:7px"></i>LIVE TRENDING CHART</span><span>Auto-updates every 30 seconds</span></div><div class="trending-stats-row"><div class="trending-stat"><strong id="trendingTotalViews">'+totalViews.toLocaleString()+'</strong><small>TOTAL RECORDED VIEWS</small></div><div class="trending-stat"><strong>#1</strong><small>CURRENT CHART POSITION</small></div></div><div style="font-size:11px;color:#e8d6ad;margin:0 0 9px"><span class="trending-equalizer" aria-hidden="true"><span></span><span></span><span></span><span></span></span><b>'+title+'</b> is currently number one.</div>'+ticker+'</div>';
+    const existingWinner=audioGrid.querySelector('.daily-winner-card .music-card');
+    if(existingWinner&&existingWinner.dataset.releaseId===item.id){
+      const totalLabel=document.getElementById('trendingTotalViews');
+      const ribbon=audioGrid.querySelector('.daily-winner-ribbon');
+      if(totalLabel)totalLabel.textContent=totalViews.toLocaleString();
+      if(ribbon)ribbon.innerHTML='<i class="daily-live-dot"></i> ✦ CURRENT TRENDING SONG · '+totalViews.toLocaleString()+' TOTAL VIEWS';
+      audioGrid.querySelectorAll('.trending-total-count').forEach(el=>el.textContent=totalViews.toLocaleString());
+    }else{
+      audioGrid.innerHTML='<div class="daily-winner-ribbon"><i class="daily-live-dot"></i> ✦ CURRENT TRENDING SONG · '+totalViews.toLocaleString()+' TOTAL VIEWS</div><div class="daily-winner-card">'+releaseCard(item)+stats+'</div>'; 
+    }
+    audioNotice.textContent='The leader is selected by total recorded views across all published audio singles. No minimum view threshold and no daily reset. The display refreshes every 30 seconds.';
+  }
+
+  async function loadPublicCatalogue(){
+    if(!window.zedwestSupabase){audioGrid.innerHTML='<p class="notice">Connect Supabase to load published releases.</p>';videoGrid.innerHTML='';return;}
+    const {data,error}=await window.zedwestSupabase.from('music_releases').select('id,artist_id,title,release_type,category,subgenre,media_path,cover_image_path,view_count,created_at').eq('publication_status','published').order('created_at',{ascending:false});
+    if(error){audioGrid.innerHTML='<p class="notice">Could not load music: '+escapeHTML(error.message)+'</p>';videoGrid.innerHTML='';return;}
+    releaseCache=data||[];
+    const artistIds=[...new Set(releaseCache.map(x=>x.artist_id).filter(Boolean))];
+    let artistMap={};
+    if(artistIds.length){
+      const {data:artists}=await window.zedwestSupabase.from('artist_profiles').select('id,stage_name').in('id',artistIds);
+      (artists||[]).forEach(a=>artistMap[a.id]=a.stage_name);
+    }
+    releaseCache.forEach(item=>{item.artistName=artistMap[item.artist_id]||'Independent artist';item.media_url=mediaIsDirectURL(item.media_path)?item.media_path:(item.media_path?window.zedwestSupabase.storage.from('music-media').getPublicUrl(item.media_path).data.publicUrl:null);item.cover_url=mediaIsDirectURL(item.cover_image_path)?item.cover_image_path:(item.cover_image_path?window.zedwestSupabase.storage.from('music-media').getPublicUrl(item.cover_image_path).data.publicUrl:null);});
+    await loadArtistDirectory();
+    const singles=releaseCache.filter(x=>x.release_type==='single_audio');
+    const collections=releaseCache.filter(x=>x.release_type==='ep'||x.release_type==='album');
+    const videos=releaseCache.filter(x=>x.release_type==='music_video');
+
+    await loadTrendingSong();
+
+    // Put every single in the category chosen by the artist; do not mix categories together.
+    const categoryMap=new Map();
+    singles.forEach(item=>{const category=String(item.category||'Other').trim()||'Other';if(!categoryMap.has(category))categoryMap.set(category,[]);categoryMap.get(category).push(item);});
+    const preferred=['Afrobeats','Hip-Hop','Gospel','Amapiano','R&B','Dancehall','Reggae','Traditional / Folk','Pop','Other'];
+    const categoryNames=[...categoryMap.keys()].sort((a,b)=>{const ai=preferred.findIndex(x=>x.toLowerCase()===a.toLowerCase());const bi=preferred.findIndex(x=>x.toLowerCase()===b.toLowerCase());if(ai<0&&bi<0)return a.localeCompare(b);if(ai<0)return 1;if(bi<0)return -1;return ai-bi;});
+    categorySections.innerHTML=categoryNames.length?categoryNames.map(category=>{
+      const items=categoryMap.get(category).slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+      const slug=category.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+      return `<div class="category-section" id="category-${slug}"><h3>${escapeHTML(category)}</h3><div class="cards">${items.map(releaseCard).join('')}</div></div>`;
+    }).join(''):'<p class="notice">No published songs are available in the categories yet.</p>';
+
+    collectionGrid.innerHTML=collections.length?collections.map(releaseCard).join(''):'<p class="notice">No published EPs or albums yet.</p>';
+    collectionNotice.textContent=collections.length?'Published EPs and albums are listed separately from singles.':'Artists’ published EPs and albums will appear here.';
+    videoGrid.innerHTML=videos.length?videos.map(releaseCard).join(''):'<p class="notice">No published music videos yet. Check back soon.</p>';
+    videoNotice.textContent=videos.length?'Published videos are listed separately from audio releases.':'Artists’ published videos will appear here.';
+    filterCards();
+    await loadEngagementSummaries();
+    const linkedRelease=new URLSearchParams(window.location.search).get('release');
+    if(linkedRelease)openRelease(linkedRelease);
+  }
+  async function loadArtistDirectory(){
+    const allBox=document.getElementById('artistDirectory');
+    const locationBox=document.getElementById('locationArtistDirectory');
+    if(!window.zedwestSupabase){allBox.innerHTML='<p class="notice">Artist profiles are temporarily unavailable.</p>';locationBox.innerHTML='';return;}
+    const {data:artists,error}=await window.zedwestSupabase.from('artist_profiles')
+      .select('id,stage_name,bio,country,province,district,town,avatar_path,instagram_url,facebook_url,tiktok_url,youtube_url,verification_status')
+      .order('stage_name',{ascending:true}).limit(500);
+    if(error){console.warn('Artist directory unavailable:',error);allBox.innerHTML='<p class="notice">Could not load artist profiles: '+escapeHTML(error.message)+'</p>';locationBox.innerHTML='';return;}
+    if(!artists||!artists.length){allBox.innerHTML='<p class="notice">Artist profiles will appear here as artists register and complete their profiles.</p>';locationBox.innerHTML='';return;}
+    const user=await refreshCurrentUser();
+    let followed=new Set();
+    if(user){const {data:follows,error:followError}=await window.zedwestSupabase.from('artist_follows').select('artist_id').eq('follower_id',user.id);if(!followError)(follows||[]).forEach(row=>followed.add(row.artist_id));}
+    const cards=await Promise.all(artists.map(async artist=>{
+      let avatar='';
+      if(!avatar&&artist.avatar_path){avatar=window.zedwestSupabase.storage.from('music-media').getPublicUrl(artist.avatar_path).data.publicUrl||'';}
+      let count=0;
+      const {data:countData,error:countError}=await window.zedwestSupabase.rpc('count_artist_followers',{p_artist_id:artist.id});
+      if(!countError)count=Number(countData||0);
+      const socials=[artist.instagram_url,artist.facebook_url,artist.tiktok_url,artist.youtube_url].filter(Boolean);
+      const contact=socials[0]||'';
+      const location=[artist.district,artist.province,artist.country].filter(Boolean).join(', ')||'Location not added';
+      return `<article class="artist-card" data-artist-id="${escapeHTML(artist.id)}"><img class="artist-avatar" src="${escapeHTML(avatar)}" alt="${escapeHTML(artist.stage_name||'Artist')}" onerror="this.style.display='none'"><div class="artist-info"><h3>${escapeHTML(artist.stage_name||'Independent artist')} ${artist.verification_status==='verified'?'<span class="verified-seal" aria-label="Verified artist" title="Verified artist">✓</span>':''}</h3><p>${escapeHTML(location)}</p><p>${escapeHTML(artist.bio||'Artist on ZEDWESTMUSIC.COM')}</p><div class="follower-count-box"><span>👥</span><strong id="artist-follow-count-${escapeHTML(artist.id)}">${count.toLocaleString()}</strong><span>Followers</span></div><div class="artist-buttons"><button type="button" class="${followed.has(artist.id)?'following':''}" onclick="toggleArtistFollow('${escapeHTML(artist.id)}',this)">${followed.has(artist.id)?'Following':'＋ Follow'}</button>${contact?`<a href="${escapeHTML(contact)}" target="_blank" rel="noopener">Contact / booking</a>`:'<span>Booking contact not added</span>'}</div></div></article>`;
+    }));
+    allBox.innerHTML=cards.join('');
+    const groups=new Map();
+    artists.forEach((artist,index)=>{const key=[artist.country,artist.province,artist.district].filter(Boolean).join(' · ')||'Location not added';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(cards[index]);});
+    locationBox.innerHTML=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([location,items])=>`<div class="location-group"><h3>${escapeHTML(location)}</h3><div class="cards">${items.join('')}</div></div>`).join('');
+  }
+  async function toggleArtistFollow(artistId,button){
+    const client=window.zedwestSupabase;
+    const user=await refreshCurrentUser();
+    if(!user){showAccountPanel();alert('Please log in or create a free account to follow artists.');return;}
+    if(user.id===artistId){alert('You cannot follow your own artist profile.');return;}
+    button.disabled=true;
+    try{
+      const {data:existing,error:readError}=await client.from('artist_follows').select('id').eq('follower_id',user.id).eq('artist_id',artistId).maybeSingle();
+      if(readError)throw readError;
+      if(existing){const {error}=await client.from('artist_follows').delete().eq('follower_id',user.id).eq('artist_id',artistId);if(error)throw error;button.textContent='＋ Follow';button.classList.remove('following');}
+      else{const {error}=await client.from('artist_follows').insert({follower_id:user.id,artist_id:artistId});if(error)throw error;button.textContent='Following';button.classList.add('following');}
+      const {data:count,error:countError}=await client.rpc('count_artist_followers',{p_artist_id:artistId});
+      if(!countError){document.querySelectorAll('#artist-follow-count-'+CSS.escape(artistId)).forEach(el=>el.textContent=Number(count||0).toLocaleString());}
+    }catch(error){console.error('Artist follow update failed:',error);alert('Could not update follow: '+(error.message||'Please try again.'));}
+    finally{button.disabled=false;}
+  }
+  async function openRelease(id){
+    const item=releaseCache.find(x=>x.id===id);if(!item)return;
+    const modal=document.getElementById('releaseDetail');
+    const content=document.getElementById('releaseDetailContent');
+    const isVideo=item.release_type==='music_video';
+    const mediaUrl=item.media_url||item.media_path;
+    const direct=mediaIsDirectURL(mediaUrl);
+    const initialViews=Number(item.view_count||0);
+    const cover=item.cover_url?`<img src="${escapeHTML(item.cover_url)}" alt="${escapeHTML(item.title)} artwork" style="width:100%;max-height:280px;object-fit:contain;border-radius:12px;background:#080808">`:'';
+    const shareUrl=makeReleaseLink(id);
+    const engagement=engagementFor(id);
+    content.innerHTML=`<div class="eyebrow">${isVideo?'MUSIC VIDEO':'MUSIC RELEASE'}</div>${cover}<h2>${escapeHTML(item.title)}</h2><p class="sub">${escapeHTML(item.artistName||'Independent artist')} · ${escapeHTML(item.category||'')} ${item.subgenre?'· '+escapeHTML(item.subgenre):''}</p><p id="detailViews">◉ ${initialViews.toLocaleString()} views</p>${direct?(isVideo?`<video class="detail-media" controls playsinline poster="${escapeHTML(item.cover_url||'')}" src="${escapeHTML(mediaUrl)}"></video>`:`<audio class="detail-media" controls controlsList="nodownload" src="${escapeHTML(mediaUrl)}"></audio>`):'<p class="notice">Media playback is unavailable for this release.</p>'}${direct?`<p><button class="btn outline small" type="button" onclick="downloadRelease('${item.id}')">↓ Download ${isVideo?'video':'song'}</button> <button class="btn outline small" type="button" onclick="shareRelease('${item.id}')">Share release link</button></p>`:`<p><button class="btn outline small" type="button" onclick="shareRelease('${item.id}')">Share release link</button></p>`}<p class="notice">Shareable page link: <a href="${escapeHTML(shareUrl)}" target="_blank" rel="noopener">Open this release link</a></p><div class="engagement"><button id="likeButton-${item.id}" class="${engagement.liked?'liked':''}" type="button" aria-pressed="${engagement.liked}" onclick="toggleReleaseLike('${item.id}')">${engagement.liked?'♥ Liked':'♡ Like'} · <span id="detailLikeCount">${engagement.likes.toLocaleString()}</span></button><span class="sub">💬 <strong id="detailCommentCount">${engagement.comments.toLocaleString()}</strong> comments</span></div><div class="comments-panel"><h3>Comments</h3><div id="commentList-${item.id}"><p class="notice">Loading comments…</p></div><form class="comment-form" onsubmit="event.preventDefault();submitReleaseComment('${item.id}')"><label for="commentInput-${item.id}">Add a comment</label><textarea id="commentInput-${item.id}" maxlength="2000" placeholder="Share your thoughts…" required></textarea><button class="btn small" id="commentSubmit-${item.id}" type="submit">Post comment</button><p class="engagement-message" id="commentMessage-${item.id}" role="status" aria-live="polite"></p><p class="notice">Comments are published immediately.</p></form></div>`;
+    modal.classList.add('open');document.body.style.overflow='hidden';
+    await refreshCurrentUser();
+    await loadReleaseComments(id);
+    // A view is recorded on opening this release detail page, not on homepage card impressions.
+    try{
+      const pageParams = new URLSearchParams(window.location.search);
+      const incomingReferrer = (document.referrer || '').toLowerCase();
+      let trafficSource = pageParams.get('source');
+      if (!trafficSource) {
+        if (/facebook|instagram|tiktok|whatsapp|twitter|x\.com|youtube/.test(incomingReferrer)) {
+          trafficSource = 'social';
+        } else if (/zedwestmusic-share\.onrender\.com/.test(incomingReferrer) || pageParams.has('release')) {
+          trafficSource = 'share';
+        } else if (/zedwest-music\.onrender\.com/.test(incomingReferrer)) {
+          trafficSource = 'feed';
+        } else {
+          trafficSource = 'direct';
+        }
+      }
+      const allowedSources = ['feed', 'share', 'social', 'direct', 'search', 'other'];
+      if (!allowedSources.includes(trafficSource)) trafficSource = 'other';
+      const {error:countError}=await window.zedwestSupabase.rpc('record_music_view_with_source',{
+        p_release_id:id,
+        p_session_id:getGuestSessionId(),
+        p_source:trafficSource,
+        p_referrer:document.referrer || null
+      });
+      if(countError)throw countError;
+      const {data:updated,error:readError}=await window.zedwestSupabase.from('music_releases').select('view_count').eq('id',id).single();
+      if(!readError&&updated){item.view_count=updated.view_count;const label=document.getElementById('detailViews');if(label)label.textContent='◉ '+Number(updated.view_count).toLocaleString()+' views';const cardCount=document.getElementById('views-'+id);if(cardCount)cardCount.textContent=Number(updated.view_count).toLocaleString();}
+      if(typeof loadTrendingSong==='function')loadTrendingSong();
+    }catch(err){console.error('Could not record release view:',err);const label=document.getElementById('detailViews');if(label)label.textContent='◉ View count could not be updated. Please refresh later.';}
+    const latestEngagement=engagementFor(id);
+    const likeButton=document.getElementById('likeButton-'+id);
+    const likeCount=document.getElementById('detailLikeCount');
+    const commentCount=document.getElementById('detailCommentCount');
+    if(likeButton){likeButton.classList.toggle('liked',latestEngagement.liked);likeButton.setAttribute('aria-pressed',String(latestEngagement.liked));likeButton.innerHTML=(latestEngagement.liked?'♥ Liked':'♡ Like')+' · <span id="detailLikeCount">'+latestEngagement.likes.toLocaleString()+'</span>';}
+    if(commentCount)commentCount.textContent=latestEngagement.comments.toLocaleString();
+  }
+  async function downloadRelease(id){
+    const item=releaseCache.find(x=>x.id===id);
+    if(!item||!item.media_path){alert('The download file is not available for this release.');return;}
+    const isVideo=item.release_type==='music_video';
+    const sourcePath=String(item.media_path).split('?')[0];
+    const extension=(sourcePath.split('.').pop()||'').toLowerCase();
+    const isMp3=extension==='mp3';
+    const cleanName=value=>String(value||'').normalize('NFKD').replace(/[^a-z0-9]+/gi,'_').replace(/^_+|_+$/g,'').slice(0,70);
+    const title=String(item.title||'Untitled release');
+    const artist=String(item.artistName||'Independent artist');
+    const fileTitle=cleanName(title)||'zedwestmusic_release';
+    const fileArtist=cleanName(artist)||'independent_artist';
+    const outputExtension=extension&&extension.length<=5?extension:(isVideo?'mp4':'mp3');
+    const filename=fileTitle+' - '+fileArtist+'.'+outputExtension;
+    let objectUrl=null;
+    try{
+      if(!window.zedwestSupabase)throw new Error('The download service is not connected.');
+      let blob;
+      if(mediaIsDirectURL(item.media_path)){
+        const response=await fetch(item.media_path);
+        if(!response.ok)throw new Error('The media server returned '+response.status+'.');
+        blob=await response.blob();
+      }else{
+        const {data,error}=await window.zedwestSupabase.storage.from('music-media').download(item.media_path);
+        if(error)throw error;
+        blob=data;
+      }
+      if(!blob||!blob.size)throw new Error('The downloaded file is empty or unavailable.');
+
+      // Add ID3 metadata and the uploaded cover image to MP3 files only.
+      if(isMp3||blob.type==='audio/mpeg'){
+        try{
+          const {ID3Writer}=await import('https://cdn.jsdelivr.net/npm/browser-id3-writer@6.4.0/+esm');
+          const writer=new ID3Writer(await blob.arrayBuffer());
+          writer.setFrame('TIT2',title)
+            .setFrame('TPE1',[artist])
+            .setFrame('TALB','ZEDWESTMUSIC.COM')
+            .setFrame('TPE2','ZEDWESTMUSIC.COM');
+          if(item.category)writer.setFrame('TCON',[String(item.category)]);
+          if(item.cover_url){
+            try{
+              const coverResponse=await fetch(item.cover_url);
+              if(coverResponse.ok){
+                const coverBlob=await coverResponse.blob();
+                const coverType=coverBlob.type||'image/jpeg';
+                if(coverBlob.size&&/^image\/(jpeg|png|webp)$/i.test(coverType)){
+                  writer.setFrame('APIC',{type:3,data:await coverBlob.arrayBuffer(),description:'ZEDWESTMUSIC cover artwork'});
+                }
+              }else{
+                console.warn('Cover artwork request failed:',coverResponse.status);
+              }
+            }catch(coverError){
+              console.warn('Cover artwork could not be embedded (possibly a storage CORS restriction):',coverError);
+            }
+          }
+          writer.addTag();
+          blob=writer.getBlob();
+        }catch(tagError){
+          console.error('MP3 metadata tagging failed; downloading original MP3:',tagError);
+          alert('The MP3 will still download, but its artwork or metadata could not be embedded.');
+        }
+      }
+
+      objectUrl=URL.createObjectURL(blob);
+      const link=document.createElement('a');
+      link.href=objectUrl;
+      link.download=filename;
+      link.style.display='none';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);
+    }catch(error){
+      console.error('ZEDWESTMUSIC download failed:',error);
+      const fallback=item.media_url||(mediaIsDirectURL(item.media_path)?item.media_path:null);
+      if(fallback){
+        window.open(fallback,'_blank','noopener');
+        alert('Your browser could not download this file directly. The media has been opened in a new tab; use the browser menu to download it.');
+      }else{
+        alert('Download failed: '+(error.message||'Please try again.'));
+      }
+    }
+  }
+  async function copyWebsiteLink(event){
+    if(event)event.preventDefault();
+    const websiteUrl='https://zedwest-music.onrender.com';
+    const menu=document.getElementById('mobileMenu');
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        await navigator.clipboard.writeText(websiteUrl);
+        if(menu)menu.classList.remove('open');
+        alert('Website link copied! You can now share ZEDWESTMUSIC.COM.');
+      }else{
+        window.prompt('Copy the ZEDWESTMUSIC.COM website link:',websiteUrl);
+      }
+    }catch(error){
+      window.prompt('Copy the ZEDWESTMUSIC.COM website link:',websiteUrl);
+    }
+  }
+  function makeReleaseLink(id){return 'https://zedwestmusic-share.onrender.com/share/'+encodeURIComponent(id);}
+  async function shareRelease(id){const url=makeReleaseLink(id);try{if(navigator.share){await navigator.share({title:'ZEDWESTMUSIC release',url});}else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(url);alert('Release link copied: '+url);}else{window.prompt('Copy this release link:',url);}}catch(error){if(error&&error.name!=='AbortError')window.prompt('Copy this release link:',url);}}
+  function closeReleaseDetail(){document.getElementById('releaseDetail').classList.remove('open');document.body.style.overflow='';}
+  window.copyWebsiteLink=copyWebsiteLink;window.toggleArtistFollow=toggleArtistFollow;window.openRelease=openRelease;window.closeReleaseDetail=closeReleaseDetail;window.shareRelease=shareRelease;window.downloadRelease=downloadRelease;window.toggleReleaseLike=toggleReleaseLike;window.submitReleaseComment=submitReleaseComment;
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeReleaseDetail();});
+  if(window.zedwestSupabase){
+    statusEl.textContent='Supabase client loaded. Checking project…';
+    statusEl.classList.add('ok');
+    window.zedwestSupabase.auth.getSession().then(({data,error})=>{
+      if(error){statusEl.textContent='Supabase responded with an error: '+error.message;statusEl.classList.add('bad');return;}
+      statusEl.textContent=data.session?'Connected · You are signed in.':'Connected to Supabase · Public browsing remains open.';/* Keep public homepage visible; dashboard opens from the login action. */
+    }).catch(()=>{statusEl.textContent='Could not reach Supabase. Check your internet connection and project settings.';statusEl.classList.add('bad');});
+    loadPublicCatalogue();
+    loadArtistDirectory();
+    window.setInterval(()=>{if(releaseCache.length)loadTrendingSong();},30000);
+  }else{
+    statusEl.textContent=window.zedwestSupabaseError||'Supabase client could not be initialized.';
+    statusEl.classList.add('bad');
+  }
+  document.getElementById('signupButton').addEventListener('click',async()=>{
+    const button=document.getElementById('signupButton');
+    if(button.disabled)return;
+    if(!window.zedwestSupabase){showAuthMessage(signupMessage,'Supabase is not ready: '+(window.zedwestSupabaseError||'connection setup failed')+'.',true);return;}
+    const email=document.getElementById('signupEmail').value.trim();
+    const password=document.getElementById('signupPassword').value;
+    if(!email||password.length<6){showAuthMessage(signupMessage,'Enter a valid email and a password with at least 6 characters.',true);return;}
+    const stageName=document.getElementById('signupStageName').value.trim();
+    setAuthLoading(button,true,'Submitting...');
+    showAuthMessage(signupMessage,'Submitting your registration…');
+    try{
+      const {data,error}=await window.zedwestSupabase.auth.signUp({email,password,options:{data:{stage_name:stageName}}});
+      if(error)throw error;
+      showAuthMessage(signupMessage,'Registration submitted. Check your email if confirmation is required.');
+      document.getElementById('signupPassword').value='';
+    }catch(error){
+      console.error('ZEDWESTMUSIC sign-up failed:',error);
+      showAuthMessage(signupMessage,'Sign-up failed: '+(error.message||'Please try again.'),true);
+    }finally{
+      setAuthLoading(button,false,'Sign up free');
+    }
+  });
+
+  document.getElementById('loginButton').addEventListener('click',async()=>{
+    const button=document.getElementById('loginButton');
+    if(button.disabled)return;
+    if(!window.zedwestSupabase){showAuthMessage(loginMessage,'Supabase is not ready: '+(window.zedwestSupabaseError||'connection setup failed')+'.',true);return;}
+    const email=document.getElementById('loginEmail').value.trim();
+    const password=document.getElementById('loginPassword').value;
+    if(!email||!password){showAuthMessage(loginMessage,'Enter your email address and password.',true);return;}
+    setAuthLoading(button,true,'Signing in...');
+    showAuthMessage(loginMessage,'Signing in…');
+    try{
+      const {error}=await window.zedwestSupabase.auth.signInWithPassword({email,password});
+      if(error)throw error;
+      showAuthMessage(loginMessage,'You are signed in successfully.');
+      document.getElementById('loginPassword').value='';
+      statusEl.textContent='Connected · You are signed in.';
+      window.location.href='artist-dashboard.html';
+      statusEl.classList.add('ok');
+    }catch(error){
+      console.error('ZEDWESTMUSIC login failed:',error);
+      showAuthMessage(loginMessage,'Login failed: '+(error.message||'Please check your details and try again.'),true);
+    }finally{
+      setAuthLoading(button,false,'Login');
+    }
+  });
+
+  document.getElementById('logoutButton').addEventListener('click',async()=>{
+    const button=document.getElementById('logoutButton');
+    if(button.disabled)return;
+    if(!window.zedwestSupabase){showAuthMessage(loginMessage,'Supabase is not ready: '+(window.zedwestSupabaseError||'connection setup failed')+'.',true);return;}
+    setAuthLoading(button,true,'Logging out...');
+    showAuthMessage(loginMessage,'Logging out…');
+    try{
+      const {error}=await window.zedwestSupabase.auth.signOut();
+      if(error)throw error;
+      showAuthMessage(loginMessage,'You have been logged out.');
+      statusEl.textContent='Connected to Supabase · Public browsing remains open.';
+      statusEl.classList.remove('ok');
+      // The artist dashboard is a separate page; no embedded dashboard is present here.
+    }catch(error){
+      console.error('ZEDWESTMUSIC logout failed:',error);
+      showAuthMessage(loginMessage,'Log out failed: '+(error.message||'Please try again.'),true);
+    }finally{
+      setAuthLoading(button,false,'Log out');
+    }
+  });
+</script>
+</body>
+</html>
