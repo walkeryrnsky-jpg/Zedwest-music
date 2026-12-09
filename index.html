@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#101010" />
   <meta name="description" content="Discover, stream and download music and videos on ZEDWESTMUSIC.COM." />
   <title>ZEDWESTMUSIC.COM — Discover Music</title>
-  <meta name="zedwest-home-version" content="2026-12-09-daily-trending-verified-artists">
+  <meta name="zedwest-home-version" content="2026-12-09-continuous-trending-verified-artists">
   <style>
     :root{--bg:#101010;--surface:#191919;--surface2:#222;--text:#f7f7f7;--muted:#aaa;--accent:#e8bd62;--line:#333;--radius:18px}
     *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.5}
@@ -59,7 +59,7 @@
 <main>
 <section class="hero" id="home"><div class="wrap hero-grid"><div><div class="eyebrow">Your home for great music</div><h1>Discover.<br><span style="color:var(--accent)">Stream. Enjoy.</span></h1><p>Find fresh sounds, explore music genres, discover talented artists and enjoy audio and video releases on ZEDWESTMUSIC.COM.</p><div class="hero-buttons"><a class="btn" href="#trending">Explore music</a><a class="btn outline" href="#upload">Upload your music</a></div><div class="searchbar"><span>⌕</span><input id="searchInput" type="search" placeholder="Search songs, artists or genres..." oninput="filterCards()"></div><div id="searchResults" class="search-results" aria-live="polite"></div><div id="connectionStatus" class="connection">Checking database connection…</div></div><div class="hero-art"><div class="hero-note">ZEDWEST<br>MUSIC.COM</div></div></div></section>
 <section id="genres"><div class="wrap"><div class="section-head"><div><h2>Explore genres</h2><p>Find the sound that matches your mood.</p></div></div><div class="genres"><a class="genre" href="#music-categories"><span>🎤</span>Afrobeats</a><a class="genre" href="#music-categories"><span>🎧</span>Hip-Hop</a><a class="genre" href="#music-categories"><span>🙏</span>Gospel</a><a class="genre" href="#music-categories"><span>🪘</span>Amapiano</a><a class="genre" href="#music-categories"><span>💜</span>R&amp;B</a><a class="genre" href="#music-categories"><span>🔥</span>Dancehall</a></div></div></section>
-<section id="trending"><div class="wrap"><div class="section-head"><div><h2>Trending Song of the Day</h2><p>One daily winner. The song with the most recorded views today takes the top spot.</p></div><a class="see" href="#upload">Submit your music →</a></div><div id="audioCards" class="daily-trending-wrap"><p class="notice">Finding today’s trending song…</p></div><p class="notice" id="audioNotice">The daily winner resets at midnight Zambia time.</p></div></section>
+<section id="trending"><div class="wrap"><div class="section-head"><div><h2>Trending Song</h2><p>The song with the highest total recorded views holds the top spot until another song overtakes it.</p></div><a class="see" href="#upload">Submit your music →</a></div><div id="audioCards" class="daily-trending-wrap"><p class="notice">Finding the current trending song…</p></div><p class="notice" id="audioNotice">The chart updates automatically. The top song stays here until another song earns more total views.</p></div></section>
 <section id="music-categories"><div class="wrap"><div class="section-head"><div><h2>Browse songs by category</h2><p>Every published single is listed under the category selected by its artist.</p></div></div><div id="categorySections"><p class="notice">Loading music categories…</p></div></div></section>
 <section id="collections"><div class="wrap"><div class="section-head"><div><h2>EPs &amp; Albums</h2><p>Longer projects are kept separate from individual songs.</p></div></div><div class="cards" id="collectionCards"><p class="notice">Loading EPs and albums…</p></div><p class="notice" id="collectionNotice">Published EPs and albums will appear here.</p></div></section>
 <section id="videos"><div class="wrap"><div class="section-head"><div><h2>Music videos</h2><p>Watch published music videos from artists.</p></div></div><div class="cards" id="videoCards"><p class="notice">Loading published videos…</p></div><p class="notice" id="videoNotice">Published music videos will appear here.</p></div></section>
@@ -407,20 +407,20 @@
     const coverStyle=item.cover_url?` style="background-image:linear-gradient(#0002,#0005),url('${escapeHTML(item.cover_url)}');background-size:cover;background-position:center"`:'';
     return `<article class="music-card searchable release-open" tabindex="0" role="button" aria-label="Open ${escapeHTML(item.title)}" onclick="openRelease('${item.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRelease('${item.id}')}" data-release-id="${item.id}"><div class="cover ${isVideo?'video':''}"${coverStyle}><span class="tag">${isVideo?'VIDEO':'AUDIO'}</span>${item.cover_url?'':(isVideo?'▶':'♫')}</div><div class="card-body"><h3>${escapeHTML(item.title)}</h3><div class="sub">${escapeHTML(artist)}${genre?' · '+escapeHTML(genre):''}</div><div class="stats"><span>◉ <strong id="views-${item.id}">${Number(item.view_count||0).toLocaleString()}</strong> views</span><span>♥ <strong id="likes-${item.id}">${engagementFor(item.id).likes.toLocaleString()}</strong></span><span>💬 <strong id="comments-${item.id}">${engagementFor(item.id).comments.toLocaleString()}</strong></span></div><div class="card-actions"><button type="button" onclick="event.stopPropagation();openRelease('${item.id}')">${isVideo?'▶ Watch':'▶ Listen'}</button><button type="button" onclick="event.stopPropagation();downloadRelease('${item.id}')">↓ Download</button><button type="button" onclick="event.stopPropagation();shareRelease('${item.id}')">Share</button></div></div></article>`;
   }
-  async function loadDailyTrendingSong(){
+  async function loadTrendingSong(){
     if(!window.zedwestSupabase)return;
-    if(!audioGrid.children.length)audioGrid.innerHTML='<p class="notice">Finding today’s trending song…</p>';
-    const {data,error}=await window.zedwestSupabase.rpc('get_daily_trending_song');
+    if(!audioGrid.children.length)audioGrid.innerHTML='<p class="notice">Finding the current trending song…</p>';
+    const {data,error}=await window.zedwestSupabase.rpc('get_top_trending_song');
     if(error){
       console.warn('Daily trending lookup failed:',error);
-      audioGrid.innerHTML='<p class="notice">Today’s trending song could not be loaded. Please refresh later.</p>';
-      audioNotice.textContent='Daily trending is temporarily unavailable.';
+      audioGrid.innerHTML='<p class="notice">The trending song could not be loaded. Please refresh later.</p>';
+      audioNotice.textContent='Trending is temporarily unavailable.';
       return;
     }
     const winner=(data||[])[0];
     if(!winner){
-      audioGrid.innerHTML='<p class="notice">No song views have been recorded today yet. Be the first to listen and start the daily chart.</p>';
-      audioNotice.textContent='The daily winner resets at midnight Zambia time.';
+      audioGrid.innerHTML='<p class="notice">No published audio singles are available to rank yet. Check back when music is published.</p>';
+      audioNotice.textContent='The chart updates automatically. The top song stays here until another song earns more total views.';
       return;
     }
     const item=releaseCache.find(x=>x.id===winner.release_id);
@@ -428,28 +428,25 @@
       audioGrid.innerHTML='<p class="notice">Today’s winner is being prepared. Please refresh in a moment.</p>';
       return;
     }
-    const todayViews=Number(winner.daily_views||0);
-    const totalViews=Number(item.view_count||0);
+    const totalViews=Number(winner.total_views??item.view_count??0);
     const genre=[item.category,item.subgenre].filter(Boolean).join(' · ')||'Independent release';
     const title=escapeHTML(item.title||'Untitled song');
     const artist=escapeHTML(item.artistName||'Independent artist');
     const safeGenre=escapeHTML(genre);
-    const story='TODAY’S #1 SONG <b>'+title+'</b> by <b>'+artist+'</b><i>✦</i><b class="trending-today-count">'+todayViews.toLocaleString()+'</b> recorded views today<i>✦</i> '+safeGenre+'<i>✦</i> This track currently leads the daily single-audio chart<i>✦</i> Daily views are counted from recorded song-detail visits<i>✦</i> The chart refreshes throughout the day and resets at midnight Zambia time';
+    const story='CURRENT #1 SONG <b>'+title+'</b> by <b>'+artist+'</b><i>✦</i><b class="trending-total-count">'+totalViews.toLocaleString()+'</b> total recorded views<i>✦</i> '+safeGenre+'<i>✦</i> This track leads the published audio singles chart<i>✦</i> It stays on top until another song earns more total views<i>✦</i> The chart refreshes automatically';
     const ticker='<div class="trending-story-window" role="region" aria-label="Auto-scrolling song facts"><div class="trending-story-track"><span class="trending-story-item">'+story+'</span><span class="trending-story-item" aria-hidden="true">'+story+'</span></div></div>';
-    const stats='<div class="trending-live-panel"><div class="trending-live-heading"><span><i class="daily-live-dot" style="display:inline-block;margin-right:7px"></i>LIVE DAILY CHART</span><span>Auto-updates every 30 seconds</span></div><div class="trending-stats-row"><div class="trending-stat"><strong id="dailyTodayViews">'+todayViews.toLocaleString()+'</strong><small>RECORDED VIEWS TODAY</small></div><div class="trending-stat"><strong id="dailyTotalViews">'+totalViews.toLocaleString()+'</strong><small>TOTAL RECORDED VIEWS</small></div></div><div style="font-size:11px;color:#e8d6ad;margin:0 0 9px"><span class="trending-equalizer" aria-hidden="true"><span></span><span></span><span></span><span></span></span><b>'+title+'</b> is leading today’s chart.</div>'+ticker+'</div>';
+    const stats='<div class="trending-live-panel"><div class="trending-live-heading"><span><i class="daily-live-dot" style="display:inline-block;margin-right:7px"></i>LIVE TRENDING CHART</span><span>Auto-updates every 30 seconds</span></div><div class="trending-stats-row"><div class="trending-stat"><strong id="trendingTotalViews">'+totalViews.toLocaleString()+'</strong><small>TOTAL RECORDED VIEWS</small></div><div class="trending-stat"><strong>#1</strong><small>CURRENT CHART POSITION</small></div></div><div style="font-size:11px;color:#e8d6ad;margin:0 0 9px"><span class="trending-equalizer" aria-hidden="true"><span></span><span></span><span></span><span></span></span><b>'+title+'</b> is currently number one.</div>'+ticker+'</div>';
     const existingWinner=audioGrid.querySelector('.daily-winner-card .music-card');
     if(existingWinner&&existingWinner.dataset.releaseId===item.id){
-      const todayLabel=document.getElementById('dailyTodayViews');
-      const totalLabel=document.getElementById('dailyTotalViews');
+      const totalLabel=document.getElementById('trendingTotalViews');
       const ribbon=audioGrid.querySelector('.daily-winner-ribbon');
-      if(todayLabel)todayLabel.textContent=todayViews.toLocaleString();
       if(totalLabel)totalLabel.textContent=totalViews.toLocaleString();
-      if(ribbon)ribbon.innerHTML='<i class="daily-live-dot"></i> ✦ TRENDING SONG OF THE DAY · '+todayViews.toLocaleString()+' VIEWS TODAY';
-      audioGrid.querySelectorAll('.trending-today-count').forEach(el=>el.textContent=todayViews.toLocaleString());
+      if(ribbon)ribbon.innerHTML='<i class="daily-live-dot"></i> ✦ CURRENT TRENDING SONG · '+totalViews.toLocaleString()+' TOTAL VIEWS';
+      audioGrid.querySelectorAll('.trending-total-count').forEach(el=>el.textContent=totalViews.toLocaleString());
     }else{
-      audioGrid.innerHTML='<div class="daily-winner-ribbon"><i class="daily-live-dot"></i> ✦ TRENDING SONG OF THE DAY · '+todayViews.toLocaleString()+' VIEWS TODAY</div><div class="daily-winner-card">'+releaseCard(item)+stats+'</div>';
+      audioGrid.innerHTML='<div class="daily-winner-ribbon"><i class="daily-live-dot"></i> ✦ CURRENT TRENDING SONG · '+totalViews.toLocaleString()+' TOTAL VIEWS</div><div class="daily-winner-card">'+releaseCard(item)+stats+'</div>'; 
     }
-    audioNotice.textContent='One daily winner, selected by recorded views for published audio singles since midnight in Zambia (Africa/Lusaka). No minimum view threshold. The display refreshes every 30 seconds.';
+    audioNotice.textContent='The leader is selected by total recorded views across all published audio singles. No minimum view threshold and no daily reset. The display refreshes every 30 seconds.';
   }
 
   async function loadPublicCatalogue(){
@@ -469,7 +466,7 @@
     const collections=releaseCache.filter(x=>x.release_type==='ep'||x.release_type==='album');
     const videos=releaseCache.filter(x=>x.release_type==='music_video');
 
-    await loadDailyTrendingSong();
+    await loadTrendingSong();
 
     // Put every single in the category chosen by the artist; do not mix categories together.
     const categoryMap=new Map();
@@ -556,7 +553,7 @@
       if(countError)throw countError;
       const {data:updated,error:readError}=await window.zedwestSupabase.from('music_releases').select('view_count').eq('id',id).single();
       if(!readError&&updated){item.view_count=updated.view_count;const label=document.getElementById('detailViews');if(label)label.textContent='◉ '+Number(updated.view_count).toLocaleString()+' views';const cardCount=document.getElementById('views-'+id);if(cardCount)cardCount.textContent=Number(updated.view_count).toLocaleString();}
-      if(typeof loadDailyTrendingSong==='function')loadDailyTrendingSong();
+      if(typeof loadTrendingSong==='function')loadTrendingSong();
     }catch(err){console.error('Could not record release view:',err);const label=document.getElementById('detailViews');if(label)label.textContent='◉ View count could not be updated. Please refresh later.';}
     const latestEngagement=engagementFor(id);
     const likeButton=document.getElementById('likeButton-'+id);
@@ -662,7 +659,7 @@
     }).catch(()=>{statusEl.textContent='Could not reach Supabase. Check your internet connection and project settings.';statusEl.classList.add('bad');});
     loadPublicCatalogue();
     loadArtistDirectory();
-    window.setInterval(()=>{if(releaseCache.length)loadDailyTrendingSong();},30000);
+    window.setInterval(()=>{if(releaseCache.length)loadTrendingSong();},30000);
   }else{
     statusEl.textContent=window.zedwestSupabaseError||'Supabase client could not be initialized.';
     statusEl.classList.add('bad');
