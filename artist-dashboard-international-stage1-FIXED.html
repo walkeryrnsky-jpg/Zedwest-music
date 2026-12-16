@@ -240,7 +240,7 @@ async function loadBookingRequests(){
   const eventDate=r.event_date?new Date(r.event_date+"T00:00:00").toLocaleDateString():"Not specified";
   const budget=r.budget_kwacha===null||r.budget_kwacha===undefined?"Not provided":"K"+esc(r.budget_kwacha);
   const actions=r.status==="pending"?'<div class="actions"><button class="btn" data-booking-status="accepted" data-booking-id="'+esc(r.id)+'">Accept</button><button class="btn danger" data-booking-status="declined" data-booking-id="'+esc(r.id)+'">Decline</button></div>':"";
-  const phoneDigits=String(r.requester_phone||"").replace(/\\D/g,"");
+  const phoneDigits=String(r.requester_phone||"").replace(/\D/g,"");
   const contactActions='<div class="actions"><a class="btn ghost" href="tel:'+esc(r.requester_phone)+'">Call requester</a>'+(phoneDigits.length>=8?'<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/'+phoneDigits+'">WhatsApp</a>':'')+(r.requester_email?'<a class="btn ghost" href="mailto:'+esc(r.requester_email)+'">Email</a>':'')+'</div>';
   return '<article class="item"><div class="item-head"><strong>'+esc(r.requester_name)+'</strong><span class="tag '+(r.status==="accepted"?"green":r.status==="declined"?"red":"gold")+'">'+esc(r.status)+'</span></div><p class="small">Phone: '+esc(r.requester_phone)+' · Email: '+esc(r.requester_email||"Not provided")+'</p><p class="small">Event: '+esc(r.event_type||"Not specified")+' · Date: '+esc(eventDate)+'</p><p class="small">Location: '+esc(r.event_location||"Not specified")+' · Budget: '+budget+'</p><p>'+esc(r.message)+'</p><p class="small">Received: '+(r.created_at?new Date(r.created_at).toLocaleString():"—")+'</p>'+contactActions+actions+'</article>';
  }).join("");
