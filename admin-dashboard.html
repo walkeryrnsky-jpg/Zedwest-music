@@ -119,6 +119,25 @@ input{width:100%;padding:13px;margin:7px 0 14px;background:#111;color:white;bord
 
 <h3>Existing administrators</h3>
 <div id="adminMembers"></div>
+
+<h3>Audio & Video Branding</h3>
+<div class="dash-item" id="mediaBrandingPanel">
+  <p>Upload your female voice tag for the beginning and end of every song, plus the ZEDWESTMUSIC logo for video watermarking. You can select the same voice recording for both fields.</p>
+  <label for="brandingEnabled"><input type="checkbox" id="brandingEnabled" style="width:auto"> Enable automatic branding for new releases</label>
+  <label for="openingVoiceFile">Opening voice tag (audio)</label>
+  <input id="openingVoiceFile" type="file" accept="audio/*">
+  <audio id="openingVoicePreview" controls class="hidden" style="width:100%"></audio>
+  <label for="closingVoiceFile">Closing voice tag (audio)</label>
+  <input id="closingVoiceFile" type="file" accept="audio/*">
+  <audio id="closingVoicePreview" controls class="hidden" style="width:100%"></audio>
+  <label for="brandingLogoFile">Video watermark logo (PNG, JPG or WebP)</label>
+  <input id="brandingLogoFile" type="file" accept="image/png,image/jpeg,image/webp">
+  <img id="brandingLogoPreview" class="hidden" alt="Watermark preview" style="max-width:180px;max-height:120px;object-fit:contain;background:#222;padding:8px;border-radius:8px">
+  <button type="button" id="saveBrandingButton">Save Branding Settings</button>
+  <p id="brandingMessage" class="small" role="status">Loading saved branding settings…</p>
+  <p class="small">Your original song files will remain unchanged. Actual audio insertion and video watermark processing must be enabled on the media server separately.</p>
+</div>
+
   
 </div>
 </section>
@@ -491,6 +510,127 @@ async function updateArtistVerification(id, status) {
 
 window.updateArtistVerification = updateArtistVerification;
   
+
+ // MASTER ADMIN MEDIA BRANDING
+const brandingMessage = document.getElementById("brandingMessage");
+const brandingEnabled = document.getElementById("brandingEnabled");
+const openingVoiceFile = document.getElementById("openingVoiceFile");
+const closingVoiceFile = document.getElementById("closingVoiceFile");
+const brandingLogoFile = document.getElementById("brandingLogoFile");
+let savedBranding = {
+  opening_audio_path: null,
+  closing_audio_path: null,
+  watermark_image_path: null
+};
+
+function previewBrandingFile(input, preview) {
+  input.addEventListener("change", () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    preview.src = URL.createObjectURL(file);
+    preview.classList.remove("hidden");
+  });
+}
+previewBrandingFile(openingVoiceFile, document.getElementById("openingVoicePreview"));
+previewBrandingFile(closingVoiceFile, document.getElementById("closingVoicePreview"));
+brandingLogoFile.addEventListener("change", () => {
+  const file = brandingLogoFile.files?.[0];
+  if (!file) return;
+  const preview = document.getElementById("brandingLogoPreview");
+  preview.src = URL.createObjectURL(file);
+  preview.classList.remove("hidden");
+});
+
+async function loadBrandingSettings() {
+  brandingMessage.textContent = "Loading saved branding settings…";
+  const {data, error} = await client
+    .from("media_branding_settings")
+    .select("enabled,opening_audio_path,closing_audio_path,watermark_image_path")
+    .eq("id", true)
+    .maybeSingle();
+  if (error) {
+    brandingMessage.textContent = "Could not load settings: " + error.message;
+    return;
+  }
+  if (data) {
+    brandingEnabled.checked = !!data.enabled;
+    savedBranding = {
+      opening_audio_path: data.opening_audio_path,
+      closing_audio_path: data.closing_audio_path,
+      watermark_image_path: data.watermark_image_path
+    };
+    for (const [path, previewId] of [
+      [data.opening_audio_path, "openingVoicePreview"],
+      [data.closing_audio_path, "closingVoicePreview"]
+    ]) {
+      if (path) {
+        const {data:urlData} = client.storage.from("site-branding").getPublicUrl(path);
+        const preview = document.getElementById(previewId);
+        preview.src = urlData.publicUrl;
+        preview.classList.remove("hidden");
+      }
+    }
+    if (data.watermark_image_path) {
+      const {data:urlData} = client.storage.from("site-branding").getPublicUrl(data.watermark_image_path);
+      const preview = document.getElementById("brandingLogoPreview");
+      preview.src = urlData.publicUrl;
+      preview.classList.remove("hidden");
+    }
+  }
+  brandingMessage.textContent = "Branding settings loaded. Choose files and save when ready.";
+}
+
+async function uploadBrandingAsset(file, prefix) {
+  if (!file) return null;
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const path = prefix + "/" + Date.now() + "-" + safeName;
+  const {error} = await client.storage.from("site-branding").upload(path, file, {
+    cacheControl: "3600",
+    upsert: false,
+    contentType: file.type || undefined
+  });
+  if (error) throw error;
+  return path;
+}
+
+document.getElementById("saveBrandingButton").addEventListener("click", async () => {
+  if (window.currentAdmin?.role !== "master_admin") {
+    brandingMessage.textContent = "Only the Master Admin can change branding.";
+    return;
+  }
+  const button = document.getElementById("saveBrandingButton");
+  button.disabled = true;
+  brandingMessage.textContent = "Uploading branding files…";
+  try {
+    const openingPath = await uploadBrandingAsset(openingVoiceFile.files?.[0], "audio");
+    const closingPath = await uploadBrandingAsset(closingVoiceFile.files?.[0], "audio");
+    const logoPath = await uploadBrandingAsset(brandingLogoFile.files?.[0], "watermarks");
+    const settings = {
+      id: true,
+      enabled: brandingEnabled.checked,
+      opening_audio_path: openingPath || savedBranding.opening_audio_path,
+      closing_audio_path: closingPath || savedBranding.closing_audio_path,
+      watermark_image_path: logoPath || savedBranding.watermark_image_path,
+      updated_at: new Date().toISOString()
+    };
+    const {error} = await client.from("media_branding_settings").upsert(settings, {onConflict:"id"});
+    if (error) throw error;
+    savedBranding = {
+      opening_audio_path: settings.opening_audio_path,
+      closing_audio_path: settings.closing_audio_path,
+      watermark_image_path: settings.watermark_image_path
+    };
+    openingVoiceFile.value = "";
+    closingVoiceFile.value = "";
+    brandingLogoFile.value = "";
+    brandingMessage.textContent = "Branding settings saved successfully. Media processing still needs to be connected to the server.";
+  } catch (error) {
+    brandingMessage.textContent = "Could not save branding: " + (error.message || String(error));
+  } finally {
+    button.disabled = false;
+  }
+});
+
 // MASTER ADMIN INVITATIONS
 const inviteButton = document.getElementById("inviteAdminButton");
 const inviteMessage = document.getElementById("inviteAdminMessage");
