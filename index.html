@@ -49,7 +49,8 @@
     @media(max-width:460px){.search-results .cards{grid-template-columns:1fr}.brand span{font-size:12px}.nav-actions .outline{display:none}.genres{gap:8px}.genre{padding:14px 5px;font-size:11px}.cards{gap:10px}.card-body{padding:10px}.upload-cta{align-items:flex-start;flex-direction:column}.contact-grid{grid-template-columns:1fr}.hero-buttons .btn{width:100%}}
       .footer-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
     @media(max-width:640px){.footer-actions{margin-top:10px}.footer-inner{gap:12px;align-items:flex-start;flex-direction:column}}
-  </style>
+  .artist-booking-backdrop{position:fixed;inset:0;z-index:120;background:#000d;display:none;overflow:auto;padding:20px 12px}.artist-booking-backdrop.open{display:block}.artist-booking-panel{max-width:560px;margin:24px auto;background:#191919;border:1px solid #594728;border-radius:18px;padding:22px;position:relative}.artist-booking-panel h2{color:var(--accent);margin:0 42px 6px 0}.artist-booking-panel label{display:block;margin:11px 0 5px;color:#ddd;font-size:13px}.artist-booking-panel input,.artist-booking-panel textarea{width:100%;padding:11px;border:1px solid #444;border-radius:9px;background:#101010;color:#fff}.artist-booking-panel textarea{min-height:90px;resize:vertical}.artist-booking-close{position:absolute;right:14px;top:12px;border:1px solid #555;background:#252525;color:#fff;border-radius:50%;width:36px;height:36px;font-size:20px}.booking-message{font-size:13px;color:#e8bd62;margin-top:10px;white-space:pre-wrap}.artist-book-button{border:1px solid var(--accent)!important;color:var(--accent)!important;background:transparent!important}
+</style>
 </head>
 <body>
 <header><div class="wrap nav">
@@ -102,6 +103,7 @@
 <section id="account" style="display:none"><div class="wrap"><div class="section-head"><div><h2>Join ZEDWESTMUSIC</h2><p>Free accounts let users follow artists, like and comment. Artist uploads require an account.</p></div></div><div class="contact-grid"><div class="contact"><h3>Create an account</h3><p>Register with your email address and a password.</p><div class="auth-panel"><input id="signupStageName" type="text" maxlength="80" autocomplete="nickname" placeholder="Artist / display name (optional)"><input id="signupEmail" type="email" autocomplete="email" placeholder="Email address"><input id="signupPassword" type="password" autocomplete="new-password" placeholder="Password (at least 6 characters)"><div class="auth-actions"><button class="btn" id="signupButton" type="button">Sign up free</button></div><p id="signupMessage" class="auth-status" role="status" aria-live="polite"></p></div></div><div class="contact"><h3>Already registered?</h3><p>Sign in to your account.</p><div class="auth-panel"><input id="loginEmail" type="email" autocomplete="email" placeholder="Email address"><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password"><div class="auth-actions"><button class="btn outline" id="loginButton" type="button">Login</button><button class="btn outline" id="logoutButton" type="button">Log out</button></div><p id="loginMessage" class="auth-status" role="status" aria-live="polite"></p></div></div></div></div></section>
 </main>
 <div id="releaseDetail" class="detail-backdrop" role="dialog" aria-modal="true" aria-label="Music release details" onclick="if(event.target===this)closeReleaseDetail()"><div class="detail-page"><button class="detail-close" type="button" aria-label="Close" onclick="closeReleaseDetail()">×</button><div id="releaseDetailContent"></div></div></div>
+<div id="artistBookingModal" class="artist-booking-backdrop" role="dialog" aria-modal="true" aria-labelledby="artistBookingTitle" onclick="if(event.target===this)closeArtistBooking()"><div class="artist-booking-panel"><button class="artist-booking-close" type="button" aria-label="Close booking form" onclick="closeArtistBooking()">×</button><h2 id="artistBookingTitle">Book this artist</h2><p id="artistBookingSubtitle" class="notice">Send a booking enquiry directly to the artist.</p><form id="artistBookingForm"><input type="hidden" id="bookingArtistId"><label>Your name *</label><input id="bookingRequesterName" maxlength="120" required placeholder="Your full name"><label>Phone / WhatsApp *</label><input id="bookingRequesterPhone" maxlength="40" required placeholder="Your phone number"><label>Email (optional)</label><input id="bookingRequesterEmail" type="email" maxlength="160" placeholder="Your email address"><label>Event type</label><input id="bookingEventType" maxlength="120" placeholder="e.g. Wedding, show, birthday"><label>Event date</label><input id="bookingEventDate" type="date"><label>Event location</label><input id="bookingEventLocation" maxlength="180" placeholder="Town, venue or location"><label>Budget (Kwacha, optional)</label><input id="bookingBudget" type="number" min="0" step="1" placeholder="Your budget"><label>Message *</label><textarea id="bookingMessage" maxlength="2000" required placeholder="Tell the artist about your event and what you need."></textarea><button class="btn" id="sendArtistBooking" type="submit">Send booking request</button><p id="artistBookingStatus" class="booking-message" role="status" aria-live="polite"></p></form></div></div>
 <footer><div class="wrap footer-inner"><span>© <span id="year"></span> ZEDWESTMUSIC.COM. All rights reserved. Developed by <strong>Sky walker Yrn</strong> · <a href="https://wa.me/260764405414" target="_blank" rel="noopener">WhatsApp 0764405414</a></span><span class="footer-actions">Discover · Stream · Enjoy · <button class="btn outline small" type="button" onclick="copyWebsiteLink()">🔗 Copy website link</button></span></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -511,13 +513,39 @@
       const socials=[artist.instagram_url,artist.facebook_url,artist.tiktok_url,artist.youtube_url].filter(Boolean);
       const contact=socials[0]||'';
       const location=[artist.district,artist.province,artist.country].filter(Boolean).join(', ')||'Location not added';
-      return `<article class="artist-card" data-artist-id="${escapeHTML(artist.id)}"><img class="artist-avatar" src="${escapeHTML(avatar)}" alt="${escapeHTML(artist.stage_name||'Artist')}" onerror="this.style.display='none'"><div class="artist-info"><h3>${escapeHTML(artist.stage_name||'Independent artist')} ${artist.verification_status==='verified'?'<span class="verified-seal" aria-label="Verified artist" title="Verified artist">✓</span>':''}</h3><p>${escapeHTML(location)}</p><p>${escapeHTML(artist.bio||'Artist on ZEDWESTMUSIC.COM')}</p><div class="follower-count-box"><span>👥</span><strong id="artist-follow-count-${escapeHTML(artist.id)}">${count.toLocaleString()}</strong><span>Followers</span></div><div class="artist-buttons"><button type="button" class="${followed.has(artist.id)?'following':''}" onclick="toggleArtistFollow('${escapeHTML(artist.id)}',this)">${followed.has(artist.id)?'Following':'＋ Follow'}</button>${contact?`<a href="${escapeHTML(contact)}" target="_blank" rel="noopener">Contact / booking</a>`:'<span>Booking contact not added</span>'}</div></div></article>`;
+      return `<article class="artist-card" data-artist-id="${escapeHTML(artist.id)}"><img class="artist-avatar" src="${escapeHTML(avatar)}" alt="${escapeHTML(artist.stage_name||'Artist')}" onerror="this.style.display='none'"><div class="artist-info"><h3>${escapeHTML(artist.stage_name||'Independent artist')} ${artist.verification_status==='verified'?'<span class="verified-seal" aria-label="Verified artist" title="Verified artist">✓</span>':''}</h3><p>${escapeHTML(location)}</p><p>${escapeHTML(artist.bio||'Artist on ZEDWESTMUSIC.COM')}</p><div class="follower-count-box"><span>👥</span><strong id="artist-follow-count-${escapeHTML(artist.id)}">${count.toLocaleString()}</strong><span>Followers</span></div><div class="artist-buttons"><button type="button" class="${followed.has(artist.id)?'following':''}" onclick="toggleArtistFollow('${escapeHTML(artist.id)}',this)">${followed.has(artist.id)?'Following':'＋ Follow'}</button>${contact?`<a href="${escapeHTML(contact)}" target="_blank" rel="noopener">Contact / booking</a>`:'<button type="button" class="artist-book-button">Book this artist</button>'}</div></div></article>`;
     }));
     allBox.innerHTML=cards.join('');
     const groups=new Map();
     artists.forEach((artist,index)=>{const key=[artist.country,artist.province,artist.district].filter(Boolean).join(' · ')||'Location not added';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(cards[index]);});
     locationBox.innerHTML=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([location,items])=>`<div class="location-group"><h3>${escapeHTML(location)}</h3><div class="cards">${items.join('')}</div></div>`).join('');
   }
+  function openArtistBookingFromButton(button){
+    const card=button.closest('.artist-card'),artistId=card?.dataset.artistId;
+    if(!artistId)return;
+    const artistName=card.querySelector('h3')?.childNodes[0]?.textContent?.trim()||'this artist';
+    document.getElementById('artistBookingForm').reset();
+    document.getElementById('bookingArtistId').value=artistId;
+    document.getElementById('artistBookingTitle').textContent='Book '+artistName;
+    document.getElementById('artistBookingSubtitle').textContent='Send a booking request to '+artistName+'. The artist can review it in their dashboard.';
+    document.getElementById('artistBookingStatus').textContent='';
+    document.getElementById('artistBookingModal').classList.add('open');
+    document.body.style.overflow='hidden';
+  }
+  function closeArtistBooking(){document.getElementById('artistBookingModal').classList.remove('open');document.body.style.overflow='';}
+  document.addEventListener('click',event=>{const b=event.target.closest('.artist-book-button');if(b)openArtistBookingFromButton(b);});
+  document.getElementById('artistBookingForm').addEventListener('submit',async event=>{
+    event.preventDefault();const status=document.getElementById('artistBookingStatus'),button=document.getElementById('sendArtistBooking'),client=window.zedwestSupabase;
+    if(!client){status.textContent='Booking is temporarily unavailable. Please try again later.';return;}
+    const budgetText=document.getElementById('bookingBudget').value.trim(),budget=budgetText===''?null:Number(budgetText);
+    if(budgetText!==''&&(!Number.isFinite(budget)||budget<0)){status.textContent='Enter a valid non-negative budget.';return;}
+    const row={artist_id:document.getElementById('bookingArtistId').value,requester_name:document.getElementById('bookingRequesterName').value.trim(),requester_phone:document.getElementById('bookingRequesterPhone').value.trim(),requester_email:document.getElementById('bookingRequesterEmail').value.trim()||null,event_type:document.getElementById('bookingEventType').value.trim()||null,event_date:document.getElementById('bookingEventDate').value||null,event_location:document.getElementById('bookingEventLocation').value.trim()||null,budget_kwacha:budget,message:document.getElementById('bookingMessage').value.trim()};
+    if(!row.requester_name||!row.requester_phone||!row.message){status.textContent='Please complete your name, phone number and message.';return;}
+    button.disabled=true;button.textContent='Sending…';status.textContent='Sending your booking request…';
+    try{const {error}=await client.from('artist_booking_requests').insert(row);if(error)throw error;status.textContent='Your booking request has been sent successfully. The artist can review it in their dashboard.';document.getElementById('artistBookingForm').reset();document.getElementById('bookingArtistId').value=row.artist_id;}
+    catch(error){console.error('Artist booking request failed:',error);status.textContent='Could not send your request: '+(error.message||'Please try again.');}
+    finally{button.disabled=false;button.textContent='Send booking request';}
+  });
   async function toggleArtistFollow(artistId,button){
     const client=window.zedwestSupabase;
     const user=await refreshCurrentUser();
@@ -741,7 +769,7 @@
       showAuthMessage(loginMessage,'You are signed in successfully.');
       document.getElementById('loginPassword').value='';
       statusEl.textContent='Connected · You are signed in.';
-      window.location.href='artist-dashboard.html';
+      window.location.href='artist-dashboard-international-stage1-FIXED.html';
       statusEl.classList.add('ok');
     }catch(error){
       console.error('ZEDWESTMUSIC login failed:',error);
