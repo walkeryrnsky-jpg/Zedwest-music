@@ -142,7 +142,13 @@ async function loadProfile(){
  if(data){
   if(data.avatar_path){const avatarUrl=db.storage.from(BUCKET).getPublicUrl(data.avatar_path).data.publicUrl;$("avatarPreview").src=avatarUrl+"?v="+Date.now();}
   if(data.cover_image_path){const coverUrl=db.storage.from(BUCKET).getPublicUrl(data.cover_image_path).data.publicUrl;$("coverPreview").src=coverUrl+"?v="+Date.now();}
-  $("stageName").value=data.stage_name||"";$("bio").value=data.bio||"";$("country").value=data.country||"";$("province").value=data.province||"";$("district").value=data.district||"";$("town").value=data.town||"";$("instagram").value=data.instagram_url||"";$("facebook").value=data.facebook_url||"";$("tiktok").value=data.tiktok_url||"";$("youtube").value=data.youtube_url||""}
+  $("stageName").value=data.stage_name||"";$("bio").value=data.bio||"";$("country").value=data.country||"";$("province").value=data.province||"";$("district").value=data.district||"";$("town").value=data.town||"";$("instagram").value=data.instagram_url||"";$("facebook").value=data.facebook_url||"";$("tiktok").value=data.tiktok_url||"";$("youtube").value=data.youtube_url||"";
+ }else{
+  const initialStage=String(user.user_metadata?.stage_name||user.email?.split("@")[0]||"Artist").trim();
+  $("stageName").value=initialStage;$("country").value="Zambia";
+  profile={id:user.id,stage_name:initialStage};
+  status("profileStatus","Welcome! Upload your artist photo here, complete your details, then save your profile.");
+ }
 }
 async function uploadArtistVisual(kind){
  const avatar=kind==="avatar";
@@ -180,7 +186,7 @@ async function uploadArtistVisual(kind){
 
   if(readError)throw readError;
 
-  const stageName=String($("stageName").value||current?.stage_name||profile?.stage_name||"").trim();
+  const stageName=String($("stageName").value||current?.stage_name||profile?.stage_name||user.user_metadata?.stage_name||user.email?.split("@")[0]||"Artist").trim();
   if(!stageName){
    throw new Error("Your artist stage name is missing. Enter it in the Stage name field below, then tap Save profile before uploading your image.");
   }
@@ -234,7 +240,9 @@ async function loadBookingRequests(){
   const eventDate=r.event_date?new Date(r.event_date+"T00:00:00").toLocaleDateString():"Not specified";
   const budget=r.budget_kwacha===null||r.budget_kwacha===undefined?"Not provided":"K"+esc(r.budget_kwacha);
   const actions=r.status==="pending"?'<div class="actions"><button class="btn" data-booking-status="accepted" data-booking-id="'+esc(r.id)+'">Accept</button><button class="btn danger" data-booking-status="declined" data-booking-id="'+esc(r.id)+'">Decline</button></div>':"";
-  return '<article class="item"><div class="item-head"><strong>'+esc(r.requester_name)+'</strong><span class="tag '+(r.status==="accepted"?"green":r.status==="declined"?"red":"gold")+'">'+esc(r.status)+'</span></div><p class="small">Phone: '+esc(r.requester_phone)+' · Email: '+esc(r.requester_email||"Not provided")+'</p><p class="small">Event: '+esc(r.event_type||"Not specified")+' · Date: '+esc(eventDate)+'</p><p class="small">Location: '+esc(r.event_location||"Not specified")+' · Budget: '+budget+'</p><p>'+esc(r.message)+'</p><p class="small">Received: '+(r.created_at?new Date(r.created_at).toLocaleString():"—")+'</p>'+actions+'</article>';
+  const phoneDigits=String(r.requester_phone||"").replace(/\\D/g,"");
+  const contactActions='<div class="actions"><a class="btn ghost" href="tel:'+esc(r.requester_phone)+'">Call requester</a>'+(phoneDigits.length>=8?'<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/'+phoneDigits+'">WhatsApp</a>':'')+(r.requester_email?'<a class="btn ghost" href="mailto:'+esc(r.requester_email)+'">Email</a>':'')+'</div>';
+  return '<article class="item"><div class="item-head"><strong>'+esc(r.requester_name)+'</strong><span class="tag '+(r.status==="accepted"?"green":r.status==="declined"?"red":"gold")+'">'+esc(r.status)+'</span></div><p class="small">Phone: '+esc(r.requester_phone)+' · Email: '+esc(r.requester_email||"Not provided")+'</p><p class="small">Event: '+esc(r.event_type||"Not specified")+' · Date: '+esc(eventDate)+'</p><p class="small">Location: '+esc(r.event_location||"Not specified")+' · Budget: '+budget+'</p><p>'+esc(r.message)+'</p><p class="small">Received: '+(r.created_at?new Date(r.created_at).toLocaleString():"—")+'</p>'+contactActions+actions+'</article>';
  }).join("");
  box.querySelectorAll("[data-booking-status]").forEach(b=>b.onclick=()=>updateBookingStatus(b.dataset.bookingId,b.dataset.bookingStatus,b));
 }
@@ -457,7 +465,7 @@ async function init(){
  if(isMaster()) {addNav("Admin accounts","adminsPage");addNav("Platform settings","settingsPage")}
  }
  $("loading").classList.add("hidden");$("workspace").classList.remove("hidden");
- if(!admin){await loadProfile();await loadMyReleases();await loadBookingRequests()}
+ if(!admin){showPage("profilePage");await loadProfile();await loadMyReleases();await loadBookingRequests()}
  else{if(can("review_releases")||can("verify_payments"))await loadReviewQueue();if(isMaster()||can("manage_artists"))await loadArtists();if(isMaster()){
  await loadAdminMembers();
  await loadPlatformSettings();
