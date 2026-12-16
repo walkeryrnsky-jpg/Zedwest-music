@@ -526,9 +526,9 @@
     locationBox.innerHTML=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([location,items])=>`<div class="location-group"><h3>${escapeHTML(location)}</h3><div class="cards">${items.join('')}</div></div>`).join('');
   }
   function openArtistBookingFromButton(button){
-    const card=button.closest('.artist-card'),artistId=card?.dataset.artistId;
+    const card=button.closest('.artist-card'),artistId=button.dataset.bookArtist||card?.dataset.artistId;
     if(!artistId)return;
-    const artistName=card.querySelector('h3')?.childNodes[0]?.textContent?.trim()||'this artist';
+    const artistName=button.dataset.bookName||card?.querySelector('h3')?.childNodes[0]?.textContent?.trim()||'this artist';
     document.getElementById('artistBookingForm').reset();
     document.getElementById('bookingArtistId').value=artistId;
     document.getElementById('artistBookingTitle').textContent='Book '+artistName;
