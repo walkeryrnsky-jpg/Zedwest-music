@@ -113,6 +113,7 @@ const server = http.createServer(async (req, res) => {
   const requestUrl = new URL(req.url || "/", "http://localhost");
   const requestPath = requestUrl.pathname;
   const userAgent = req.headers["user-agent"] || "none";
+  const isPreviewCrawler = /facebookexternalhit|facebot|twitterbot|whatsapp|telegrambot|slackbot|discordbot|linkedinbot|googlebot|bingbot/i.test(userAgent);
 
   // Log every request and its final response status for crawler diagnosis.
   console.log("INCOMING REQUEST", {
@@ -158,6 +159,8 @@ const server = http.createServer(async (req, res) => {
   const match = requestPath.match(/^\/share\/([0-9a-f-]{36})\/?$/i);
 
   if (!match) {
+    res.writeHead(302, { Location: WEBSITE_URL + "/", "Cache-Control": "no-store" });
+    return res.end();
     const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -174,11 +177,8 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-    return sendHtml(
-      res,
-      503,
-      "<!doctype html><html><body><h1>Sharing service configuration error</h1></body></html>"
-    );
+    res.writeHead(302, { Location: WEBSITE_URL + "/", "Cache-Control": "no-store" });
+    return res.end();
   }
 
   try {
@@ -197,7 +197,8 @@ const server = http.createServer(async (req, res) => {
 <p><a href="${escapeHtml(WEBSITE_URL)}">Visit ${SITE_NAME}</a></p>
 </body>
 </html>`;
-      return sendHtml(res, 404, notFoundHtml);
+      res.writeHead(302, { Location: WEBSITE_URL + "/", "Cache-Control": "no-store" });
+      return res.end();
     }
 
     const title = `${release.title || "Untitled release"} by ${release.artistName}`;
@@ -255,6 +256,11 @@ const server = http.createServer(async (req, res) => {
 </body>
 </html>`;
 
+    if (!isPreviewCrawler) {
+      res.writeHead(302, { Location: destination, "Cache-Control": "no-store" });
+      return res.end();
+    }
+
     res.writeHead(200, {
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "public, max-age=60",
@@ -281,11 +287,17 @@ const server = http.createServer(async (req, res) => {
 </body>
 </html>`;
 
-    return sendHtml(res, 500, errorHtml);
+    res.writeHead(302, { Location: WEBSITE_URL + "/", "Cache-Control": "no-store" });
+    return res.end();
   }
 });
 
-server.listen(PORT, () => {
-  console.log(`ZEDWESTMUSIC share service listening on ${PORT}`);
+// Render requires web services to bind to 0.0.0.0 on the assigned PORT.
+server.keepAliveTimeout = 65000;
+server.headersTimeout = 66000;
+server.requestTimeout = 30000;
+
+server.listen(PORT, "0.0.0.0", () => {
+  console.log(`ZEDWESTMUSIC share service listening on 0.0.0.0:${PORT}`);
 });
       
