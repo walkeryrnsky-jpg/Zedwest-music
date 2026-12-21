@@ -201,9 +201,9 @@ const server = http.createServer(async (req, res) => {
       return res.end();
     }
 
-    const title = `${release.title || "Untitled release"} by ${release.artistName}`;
+    const title = `${release.title || "Untitled release"} | ${release.artistName} — ${SITE_NAME}`;
     const description =
-      `Listen to ${release.title || "this release"} by ${release.artistName} on ${SITE_NAME}.`;
+      `Stream and download ${release.title || "this release"} by ${release.artistName} on ${SITE_NAME}. Discover more music from ZEDWESTMUSIC.`;
 
     const image =
       publicStorageUrl(release.cover_image_path) ||
@@ -231,9 +231,9 @@ const server = http.createServer(async (req, res) => {
 <meta property="og:description" content="${escapeHtml(description)}">
 <meta property="og:url" content="${escapeHtml(shareUrl)}">
 <meta property="og:image" content="${escapeHtml(image)}">
+<meta property="og:image:secure_url" content="${escapeHtml(image)}">
 <meta property="og:image:alt" content="${escapeHtml(title)} cover artwork">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escapeHtml(title)}">
@@ -241,17 +241,12 @@ const server = http.createServer(async (req, res) => {
 <meta name="twitter:image" content="${escapeHtml(image)}">
 </head>
 <body>
-<main>
+<main style="max-width:680px;margin:32px auto;padding:24px;font-family:Arial,Helvetica,sans-serif;color:#171717;text-align:center">
 <h1>${escapeHtml(title)}</h1>
 <p>${escapeHtml(description)}</p>
-<p>
-<img
-  src="${escapeHtml(image)}"
-  alt="${escapeHtml(title)} cover artwork"
-  style="max-width:320px;width:100%;height:auto"
->
-</p>
-<p><a href="${escapeHtml(destination)}">Listen Now on ${SITE_NAME}</a></p>
+<p><img src="${escapeHtml(image)}" alt="${escapeHtml(title)} cover artwork" style="max-width:420px;width:100%;height:auto;border-radius:14px"></p>
+<p><a href="${escapeHtml(destination)}" style="display:inline-block;padding:14px 24px;border-radius:999px;background:#e8bd62;color:#17120a;font-weight:800;text-decoration:none">STREAM / DOWNLOAD NOW</a></p>
+<p>Discover more music at <a href="${escapeHtml(WEBSITE_URL)}">${SITE_NAME}</a>.</p>
 </main>
 </body>
 </html>`;
