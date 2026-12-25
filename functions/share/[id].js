@@ -9,11 +9,32 @@ function esc(value = "") {
   })[c]);
 }
 
-function storageUrl(path) {
-  if (!path) return "";
-  if (/^https?:\/\//i.test(path)) return path;
-  const safe = String(path).split("/").map(encodeURIComponent).join("/");
-  return SUPABASE_URL + "/storage/v1/object/public/music-media/" + safe;
+// Match the same public Supabase Storage URL used by the website.
+// Normalize already-encoded paths and paths that accidentally include the bucket name.
+function storageUrl(value) {
+  if (!value) return "";
+  const raw = String(value).trim();
+  if (/^https?:\/\//i.test(raw)) return raw;
+  const clean = raw.replace(/^\/+/, "").replace(/^music-media\//i, "");
+  const encoded = clean.split("/").map(part => {
+    try { return encodeURIComponent(decodeURIComponent(part)); }
+    catch { return encodeURIComponent(part); }
+  }).join("/");
+  return SUPABASE_URL + "/storage/v1/object/public/music-media/" + encoded;
+}
+
+async function usableImage(candidate) {
+  if (!candidate) return null;
+  try {
+    const response = await fetch(candidate, { method: "HEAD", redirect: "follow" });
+    const type = response.headers.get("content-type") || "";
+    if (response.ok && type.toLowerCase().startsWith("image/")) {
+      return { url: response.url || candidate, type };
+    }
+  } catch (error) {
+    // A failed cover check should not break the song page itself.
+  }
+  return null;
 }
 
 export async function onRequest({ request, params }) {
@@ -53,15 +74,17 @@ export async function onRequest({ request, params }) {
     const title = String(release.title || "Untitled release");
     const pageTitle = title + " by " + artist + " | " + SITE_NAME;
     const description = "Listen to " + title + " by " + artist + " on " + SITE_NAME + ". Discover and stream music from ZEDWESTMUSIC.";
-    const image = storageUrl(release.cover_image_path) || SITE_URL + "/zedwestmusic-logo.jpg";
+
+    const candidate = storageUrl(release.cover_image_path);
+    const verifiedImage = await usableImage(candidate);
+    const image = verifiedImage?.url || SITE_URL + "/zedwestmusic-logo.jpg";
+    const imageType = verifiedImage?.type || "image/jpeg";
     const shareUrl = SITE_URL + "/share/" + encodeURIComponent(id);
     const destination = SITE_URL + "/?release=" + encodeURIComponent(id);
     const ua = request.headers.get("user-agent") || "";
     const isCrawler = /facebookexternalhit|facebot|meta-externalfetcher|whatsapp|twitterbot|telegrambot|slackbot|discordbot|linkedinbot|googlebot|bingbot/i.test(ua);
 
-    if (!isCrawler) {
-      return Response.redirect(destination, 302);
-    }
+    if (!isCrawler) return Response.redirect(destination, 302);
 
     const html = `<!doctype html>
 <html lang="en">
@@ -79,9 +102,8 @@ export async function onRequest({ request, params }) {
 <meta property="og:url" content="${esc(shareUrl)}">
 <meta property="og:image" content="${esc(image)}">
 <meta property="og:image:secure_url" content="${esc(image)}">
+<meta property="og:image:type" content="${esc(imageType)}">
 <meta property="og:image:alt" content="${esc(title)} cover artwork">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(pageTitle)}">
 <meta name="twitter:description" content="${esc(description)}">
@@ -100,7 +122,7 @@ export async function onRequest({ request, params }) {
       status: 200,
       headers: {
         "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "public, max-age=300, s-maxage=300",
+        "Cache-Control": "public, max-age=60, s-maxage=60",
         "X-Content-Type-Options": "nosniff"
       }
     });
