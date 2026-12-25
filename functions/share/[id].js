@@ -23,20 +23,6 @@ function storageUrl(value) {
   return SUPABASE_URL + "/storage/v1/object/public/music-media/" + encoded;
 }
 
-async function usableImage(candidate) {
-  if (!candidate) return null;
-  try {
-    const response = await fetch(candidate, { method: "HEAD", redirect: "follow" });
-    const type = response.headers.get("content-type") || "";
-    if (response.ok && type.toLowerCase().startsWith("image/")) {
-      return { url: response.url || candidate, type };
-    }
-  } catch (error) {
-    // A failed cover check should not break the song page itself.
-  }
-  return null;
-}
-
 export async function onRequest({ request, params }) {
   const id = String(params.id || "");
   if (!/^[0-9a-f-]{36}$/i.test(id)) {
@@ -76,9 +62,11 @@ export async function onRequest({ request, params }) {
     const description = "Listen to " + title + " by " + artist + " on " + SITE_NAME + ". Discover and stream music from ZEDWESTMUSIC.";
 
     const candidate = storageUrl(release.cover_image_path);
-    const verifiedImage = await usableImage(candidate);
-    const image = verifiedImage?.url || SITE_URL + "/zedwestmusic-logo.jpg";
-    const imageType = verifiedImage?.type || "image/jpeg";
+    // Do not rely on HEAD requests for social previews: some storage/CDN layers reject HEAD
+    // even when the public image works with GET. Social crawlers fetch og:image themselves.
+    const image = candidate || SITE_URL + "/zedwestmusic-logo.jpg";
+    const imagePath = image.split("?")[0].toLowerCase();
+    const imageType = imagePath.endsWith(".png") ? "image/png" : imagePath.endsWith(".webp") ? "image/webp" : "image/jpeg";
     const shareUrl = new URL(request.url).href;
     const destination = SITE_URL + "/?release=" + encodeURIComponent(id);
     const ua = request.headers.get("user-agent") || "";
