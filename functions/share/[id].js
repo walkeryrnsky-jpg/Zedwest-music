@@ -73,10 +73,8 @@ export async function onRequest({ request, params }) {
     const imageType = isPermanentRelease ? "image/png" : imagePath.endsWith(".png") ? "image/png" : imagePath.endsWith(".webp") ? "image/webp" : "image/jpeg";
     const shareUrl = new URL(request.url).href;
     const destination = SITE_URL + "/?release=" + encodeURIComponent(id);
-    const ua = request.headers.get("user-agent") || "";
-    const isCrawler = /facebookexternalhit|facebot|meta-externalfetcher|whatsapp|twitterbot|telegrambot|slackbot|discordbot|linkedinbot|googlebot|bingbot/i.test(ua);
-
-    if (!isCrawler) return new Response(null, { status: 302, headers: { "Location": destination, "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Vary": "User-Agent" } });
+    // Always serve Open Graph metadata to every visitor and social crawler.
+    // Normal browsers are redirected by the small script in the page body.
 
     const html = `<!doctype html>
 <html lang="en">
@@ -108,6 +106,7 @@ export async function onRequest({ request, params }) {
 <p>${esc(description)}</p>
 <a href="${esc(destination)}" style="display:inline-block;padding:14px 24px;border-radius:999px;background:#e8bd62;color:#17120a;font-weight:bold;text-decoration:none">OPEN RELEASE</a>
 </main>
+<script>window.location.replace(${JSON.stringify(destination)});</script>
 </body></html>`;
 
     return new Response(html, {
