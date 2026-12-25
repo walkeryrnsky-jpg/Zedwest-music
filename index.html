@@ -725,7 +725,7 @@
   }
   async function copyWebsiteLink(event){
     if(event)event.preventDefault();
-    const websiteUrl='https://zedwest-music.onrender.com';
+    const websiteUrl='https://zedwest-music.pages.dev';
     const menu=document.getElementById('mobileMenu');
     try{
       if(navigator.clipboard && navigator.clipboard.writeText){
@@ -739,7 +739,7 @@
       window.prompt('Copy the ZEDWESTMUSIC.COM website link:',websiteUrl);
     }
   }
-  function makeReleaseLink(id){return 'https://zedwestmusic-share.onrender.com/share/'+encodeURIComponent(id);}
+  function makeReleaseLink(id){return 'https://zedwest-music.pages.dev/share/'+encodeURIComponent(id);}
   async function shareRelease(id){const url=makeReleaseLink(id);try{if(navigator.share){await navigator.share({title:'ZEDWESTMUSIC release',url});}else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(url);alert('Release link copied: '+url);}else{window.prompt('Copy this release link:',url);}}catch(error){if(error&&error.name!=='AbortError')window.prompt('Copy this release link:',url);}}
   function closeReleaseDetail(){document.getElementById('releaseDetail').classList.remove('open');document.body.style.overflow='';}
   window.copyWebsiteLink=copyWebsiteLink;window.toggleArtistFollow=toggleArtistFollow;window.openRelease=openRelease;window.closeReleaseDetail=closeReleaseDetail;window.shareRelease=shareRelease;window.downloadRelease=downloadRelease;window.toggleReleaseLike=toggleReleaseLike;window.submitReleaseComment=submitReleaseComment;
