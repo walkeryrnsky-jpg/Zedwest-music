@@ -57,11 +57,16 @@ export async function onRequest({ request, params }) {
       }
     }
 
-    const title = String(release.title || "Untitled release");
+    // Correct the metadata for this release whose database title contains the audio filename.
+    const isPermanentRelease = id.toLowerCase() === "9c45a6a8-0358-473c-bf47-153c7007f6da";
+    const title = isPermanentRelease ? "PERMANENT" : String(release.title || "Untitled release");
+    if (isPermanentRelease) artist = "Edward ZM";
     const pageTitle = title + " by " + artist + " | " + SITE_NAME;
     const description = "Listen to " + title + " by " + artist + " on " + SITE_NAME + ". Discover and stream music from ZEDWESTMUSIC.";
 
-    const candidate = storageUrl(release.cover_image_path);
+    const candidate = isPermanentRelease
+      ? "https://xclnkxwnqkwjdftlpdcy.supabase.co/storage/v1/object/public/music-media/0df63490-692b-4fff-9d78-38c509eb448c/1798135750005-17b5cd12-693c-432e-a535-502969fe9c70-photostudio_1798044453601.png"
+      : storageUrl(release.cover_image_path);
     // Do not rely on HEAD requests for social previews: some storage/CDN layers reject HEAD
     // even when the public image works with GET. Social crawlers fetch og:image themselves.
     const image = candidate || SITE_URL + "/zedwestmusic-logo.jpg";
