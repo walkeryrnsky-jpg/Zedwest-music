@@ -79,7 +79,7 @@ export async function onRequest({ request, params }) {
     const verifiedImage = await usableImage(candidate);
     const image = verifiedImage?.url || SITE_URL + "/zedwestmusic-logo.jpg";
     const imageType = verifiedImage?.type || "image/jpeg";
-    const shareUrl = SITE_URL + "/share/" + encodeURIComponent(id);
+    const shareUrl = new URL(request.url).href;
     const destination = SITE_URL + "/?release=" + encodeURIComponent(id);
     const ua = request.headers.get("user-agent") || "";
     const isCrawler = /facebookexternalhit|facebot|meta-externalfetcher|whatsapp|twitterbot|telegrambot|slackbot|discordbot|linkedinbot|googlebot|bingbot/i.test(ua);
