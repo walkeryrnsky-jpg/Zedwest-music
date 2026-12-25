@@ -76,7 +76,7 @@ export async function onRequest({ request, params }) {
     const ua = request.headers.get("user-agent") || "";
     const isCrawler = /facebookexternalhit|facebot|meta-externalfetcher|whatsapp|twitterbot|telegrambot|slackbot|discordbot|linkedinbot|googlebot|bingbot/i.test(ua);
 
-    if (!isCrawler) return Response.redirect(destination, 302);
+    if (!isCrawler) return new Response(null, { status: 302, headers: { "Location": destination, "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Vary": "User-Agent" } });
 
     const html = `<!doctype html>
 <html lang="en">
@@ -114,7 +114,8 @@ export async function onRequest({ request, params }) {
       status: 200,
       headers: {
         "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "public, max-age=60, s-maxage=60",
+        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        "Vary": "User-Agent",
         "X-Content-Type-Options": "nosniff"
       }
     });
