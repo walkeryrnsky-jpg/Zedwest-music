@@ -65,13 +65,12 @@ export async function onRequest({ request, params }) {
     const description = "Listen to " + title + " by " + artist + " on " + SITE_NAME + ". Discover and stream music from ZEDWESTMUSIC.";
 
     const candidate = isPermanentRelease
-      ? "https://xclnkxwnqkwjdftlpdcy.supabase.co/storage/v1/object/public/music-media/0df63490-692b-4fff-9d78-38c509eb448c/1798135750005-17b5cd12-693c-432e-a535-502969fe9c70-photostudio_1798044453601.png"
+      ? SITE_URL + "/share-image/" + id
       : storageUrl(release.cover_image_path);
-    // Do not rely on HEAD requests for social previews: some storage/CDN layers reject HEAD
-    // even when the public image works with GET. Social crawlers fetch og:image themselves.
+    // Serve this release's PNG through the same origin as the share page.
     const image = candidate || SITE_URL + "/zedwestmusic-logo.jpg";
     const imagePath = image.split("?")[0].toLowerCase();
-    const imageType = imagePath.endsWith(".png") ? "image/png" : imagePath.endsWith(".webp") ? "image/webp" : "image/jpeg";
+    const imageType = isPermanentRelease ? "image/png" : imagePath.endsWith(".png") ? "image/png" : imagePath.endsWith(".webp") ? "image/webp" : "image/jpeg";
     const shareUrl = new URL(request.url).href;
     const destination = SITE_URL + "/?release=" + encodeURIComponent(id);
     const ua = request.headers.get("user-agent") || "";
