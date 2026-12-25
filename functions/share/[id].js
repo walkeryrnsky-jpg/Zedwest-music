@@ -65,7 +65,7 @@ export async function onRequest({ request, params }) {
     const description = "Listen to " + title + " by " + artist + " on " + SITE_NAME + ". Discover and stream music from ZEDWESTMUSIC.";
 
     const candidate = isPermanentRelease
-      ? SITE_URL + "/share-image/" + id
+      ? "https://xclnkxwnqkwjdftlpdcy.supabase.co/storage/v1/object/public/music-media/0df63490-692b-4fff-9d78-38c509eb448c/1798135750005-17b5cd12-693c-432e-a535-502969fe9c70-photostudio_1798044453601.png"
       : storageUrl(release.cover_image_path);
     // Serve this release's PNG through the same origin as the share page.
     const image = candidate || SITE_URL + "/zedwestmusic-logo.jpg";
