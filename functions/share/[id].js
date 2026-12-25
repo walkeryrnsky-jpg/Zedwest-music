@@ -1,0 +1,113 @@
+const SUPABASE_URL = "https://xclnkxwnqkwjdftlpdcy.supabase.co";
+const SUPABASE_KEY = "sb_publishable_dVQpukdRvq6cYeQGdQAC_A_XFuZYk39";
+const SITE_URL = "https://zedwest-music.pages.dev";
+const SITE_NAME = "ZEDWESTMUSIC.COM";
+
+function esc(value = "") {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[c]);
+}
+
+function storageUrl(path) {
+  if (!path) return "";
+  if (/^https?:\/\//i.test(path)) return path;
+  const safe = String(path).split("/").map(encodeURIComponent).join("/");
+  return SUPABASE_URL + "/storage/v1/object/public/music-media/" + safe;
+}
+
+export async function onRequest({ request, params }) {
+  const id = String(params.id || "");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) {
+    return new Response("Invalid release link", { status: 404 });
+  }
+
+  const headers = {
+    apikey: SUPABASE_KEY,
+    Authorization: "Bearer " + SUPABASE_KEY
+  };
+
+  try {
+    const endpoint = SUPABASE_URL + "/rest/v1/music_releases?select=id,title,release_type,category,cover_image_path,artist_id,publication_status&id=eq." + encodeURIComponent(id) + "&publication_status=eq.published&limit=1";
+    const response = await fetch(endpoint, { headers });
+    if (!response.ok) throw new Error("Release lookup failed: " + response.status);
+    const rows = await response.json();
+    if (!Array.isArray(rows) || !rows.length) {
+      return new Response("This release is unavailable or not published.", {
+        status: 404,
+        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }
+      });
+    }
+
+    const release = rows[0];
+    let artist = "Independent artist";
+    if (release.artist_id) {
+      const artistUrl = SUPABASE_URL + "/rest/v1/artist_profiles?select=stage_name&id=eq." + encodeURIComponent(release.artist_id) + "&limit=1";
+      const artistResponse = await fetch(artistUrl, { headers });
+      if (artistResponse.ok) {
+        const artists = await artistResponse.json();
+        if (Array.isArray(artists) && artists[0]?.stage_name) artist = artists[0].stage_name;
+      }
+    }
+
+    const title = String(release.title || "Untitled release");
+    const pageTitle = title + " by " + artist + " | " + SITE_NAME;
+    const description = "Listen to " + title + " by " + artist + " on " + SITE_NAME + ". Discover and stream music from ZEDWESTMUSIC.";
+    const image = storageUrl(release.cover_image_path) || SITE_URL + "/zedwestmusic-logo.jpg";
+    const shareUrl = SITE_URL + "/share/" + encodeURIComponent(id);
+    const destination = SITE_URL + "/?release=" + encodeURIComponent(id);
+    const ua = request.headers.get("user-agent") || "";
+    const isCrawler = /facebookexternalhit|facebot|meta-externalfetcher|whatsapp|twitterbot|telegrambot|slackbot|discordbot|linkedinbot|googlebot|bingbot/i.test(ua);
+
+    if (!isCrawler) {
+      return Response.redirect(destination, 302);
+    }
+
+    const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(pageTitle)}</title>
+<meta name="description" content="${esc(description)}">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="${esc(shareUrl)}">
+<meta property="og:type" content="music.song">
+<meta property="og:site_name" content="${SITE_NAME}">
+<meta property="og:title" content="${esc(pageTitle)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${esc(shareUrl)}">
+<meta property="og:image" content="${esc(image)}">
+<meta property="og:image:secure_url" content="${esc(image)}">
+<meta property="og:image:alt" content="${esc(title)} cover artwork">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(pageTitle)}">
+<meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${esc(image)}">
+</head>
+<body style="margin:0;background:#101010;color:#fff;font-family:Arial,sans-serif;text-align:center">
+<main style="max-width:720px;margin:32px auto;padding:20px">
+<img src="${esc(image)}" alt="${esc(title)} cover artwork" style="display:block;width:min(100%,520px);max-height:520px;object-fit:contain;margin:0 auto 20px;border-radius:16px">
+<h1>${esc(title)}</h1><h2 style="color:#e8bd62">${esc(artist)}</h2>
+<p>${esc(description)}</p>
+<a href="${esc(destination)}" style="display:inline-block;padding:14px 24px;border-radius:999px;background:#e8bd62;color:#17120a;font-weight:bold;text-decoration:none">OPEN RELEASE</a>
+</main>
+</body></html>`;
+
+    return new Response(html, {
+      status: 200,
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "public, max-age=300, s-maxage=300",
+        "X-Content-Type-Options": "nosniff"
+      }
+    });
+  } catch (error) {
+    return new Response("Sharing preview is temporarily unavailable.", {
+      status: 503,
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }
+    });
+  }
+}
