@@ -745,7 +745,6 @@
       statusEl.textContent=data.session?'Connected · You are signed in.':'Connected to Supabase · Public browsing remains open.';/* Keep public homepage visible; dashboard opens from the login action. */
     }).catch(()=>{statusEl.textContent='Could not reach Supabase. Check your internet connection and project settings.';statusEl.classList.add('bad');});
     loadPublicCatalogue();
-    loadArtistDirectory();
     window.setInterval(()=>{if(releaseCache.length)loadHomepageCharts();},60000);
   }else{
     statusEl.textContent=window.zedwestSupabaseError||'Supabase client could not be initialized.';
