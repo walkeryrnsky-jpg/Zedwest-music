@@ -235,8 +235,8 @@ async function checkAdminAccess(){
   );
 
   adminMessage.textContent = "Administrator access confirmed.";
-  if(membership.role === "master_admin") await loadPromotionManager();
   window.currentAdmin = membership;
+  if(membership.role === "master_admin") await loadPromotionManager();
 }
 
 document.getElementById("loginForm").addEventListener("submit",async event=>{
