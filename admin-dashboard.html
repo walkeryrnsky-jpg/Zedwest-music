@@ -79,9 +79,10 @@ input{width:100%;padding:13px;margin:7px 0 14px;background:#111;color:white;bord
   <div id="artistUserResults"></div>
 </div>
 <div class="card">
-<h2>Platform Statistics</h2>
-<p>Streams, downloads, users and engagement.</p>
-<div class="small">Analytics will be connected here.</div>
+<h2>Music Performance</h2>
+<p>Recorded views and successful download counts for every published release.</p>
+<div id="downloadAnalyticsSummary" class="status">Loading music statistics…</div>
+<div id="downloadAnalyticsList"></div>
 </div>
 </div>
 
@@ -162,6 +163,23 @@ const loginMessage = document.getElementById("loginMessage");
 const adminMessage = document.getElementById("adminMessage");
 const logoutButton = document.getElementById("logoutButton");
 
+async function loadDownloadAnalytics(){
+  const summary=document.getElementById("downloadAnalyticsSummary");
+  const list=document.getElementById("downloadAnalyticsList");
+  if(!summary||!list)return;
+  summary.textContent="Loading music statistics…";
+  const {data:releases,error}=await client.from("music_releases")
+    .select("id,title,release_type,view_count,download_count")
+    .eq("publication_status","published")
+    .order("download_count",{ascending:false})
+    .limit(200);
+  if(error){summary.textContent="Could not load music statistics: "+error.message;return;}
+  const rows=releases||[];
+  const totalViews=rows.reduce((sum,item)=>sum+Number(item.view_count||0),0);
+  const totalDownloads=rows.reduce((sum,item)=>sum+Number(item.download_count||0),0);
+  summary.textContent="Published releases: "+rows.length+" · Total views: "+totalViews.toLocaleString()+" · Total downloads: "+totalDownloads.toLocaleString();
+  list.innerHTML=rows.length?rows.map(item=>'<div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #333"><span>'+escapeAdminHTML(item.title)+'<small style="display:block;color:#aaa">'+escapeAdminHTML(String(item.release_type||"").replaceAll("_"," "))+'</small></span><span>◉ '+Number(item.view_count||0).toLocaleString()+' views</span><strong>↓ '+Number(item.download_count||0).toLocaleString()+' downloads</strong></div>').join(""):'<p class="small">No published releases yet.</p>';
+}
 async function loadPromotionManager(){
   const box=document.getElementById("promotionManagerList");
   if(!box||window.currentAdmin?.role!=="master_admin")return;
@@ -236,6 +254,7 @@ async function checkAdminAccess(){
 
   adminMessage.textContent = "Administrator access confirmed.";
   window.currentAdmin = membership;
+  await loadDownloadAnalytics();
   if(membership.role === "master_admin") await loadPromotionManager();
 }
 
