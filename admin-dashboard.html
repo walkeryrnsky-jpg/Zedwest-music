@@ -85,7 +85,13 @@ input{width:100%;padding:13px;margin:7px 0 14px;background:#111;color:white;bord
 </div>
 </div>
 
-<div id="masterPanel" class="card hidden">
+<div id="masterPanel" class="card hidden"><div class="dash-item" id="promotionManager">
+<h3>Homepage Promotions</h3>
+<p>Choose up to 6 owner picks. Automatically rising songs fill the remaining spaces. You can also exclude a song from automatic promotion.</p>
+<div id="promotionManagerList" class="status">Loading published songs…</div>
+<button type="button" id="savePromotionSettingsButton">Save Promotion Choices</button>
+<p id="promotionManagerMessage" class="small" role="status"></p>
+</div>
 
 <div class="dash-item">
   <h3>Invite a new administrator</h3>
@@ -156,6 +162,37 @@ const loginMessage = document.getElementById("loginMessage");
 const adminMessage = document.getElementById("adminMessage");
 const logoutButton = document.getElementById("logoutButton");
 
+async function loadPromotionManager(){
+  const box=document.getElementById("promotionManagerList");
+  if(!box||window.currentAdmin?.role!=="master_admin")return;
+  box.textContent="Loading published songs…";
+  const [{data:releases,error:releaseError},{data:settings,error:settingsError}]=await Promise.all([
+    client.from("music_releases").select("id,title,release_type").eq("publication_status","published").order("created_at",{ascending:false}).limit(200),
+    client.from("platform_settings").select("setting_value").eq("setting_key","homepage_promotions").maybeSingle()
+  ]);
+  if(releaseError||settingsError){box.textContent="Could not load promotion settings: "+(releaseError?.message||settingsError?.message);return;}
+  const cfg=settings?.setting_value||{};
+  const manual=new Set(Array.isArray(cfg.manual_release_ids)?cfg.manual_release_ids:[]);
+  const excluded=new Set(Array.isArray(cfg.excluded_auto_release_ids)?cfg.excluded_auto_release_ids:[]);
+  if(!releases?.length){box.textContent="No published music is available yet.";return;}
+  box.innerHTML=releases.map(item=>{
+    const label=escapeAdminHTML(item.title)+" · "+escapeAdminHTML(item.release_type.replaceAll("_"," "));
+    return '<div style="display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #333"><span>'+label+'</span><label style="font-size:12px"><input type="checkbox" class="manual-promo-choice" value="'+item.id+'" '+(manual.has(item.id)?'checked':'')+' style="width:auto"> Owner pick</label><label style="font-size:12px"><input type="checkbox" class="exclude-promo-choice" value="'+item.id+'" '+(excluded.has(item.id)?'checked':'')+' style="width:auto"> Exclude auto</label></div>';
+  }).join("");
+  document.getElementById("promotionManagerMessage").textContent="Owner picks appear first. Automatic promotion uses recorded views from the last 7 days.";
+}
+async function savePromotionManager(){
+  const message=document.getElementById("promotionManagerMessage"),button=document.getElementById("savePromotionSettingsButton");
+  const manual=[...document.querySelectorAll(".manual-promo-choice:checked")].map(x=>x.value);
+  const excluded=[...document.querySelectorAll(".exclude-promo-choice:checked")].map(x=>x.value);
+  if(manual.length>6){message.textContent="Choose no more than 6 owner picks.";return;}
+  button.disabled=true;message.textContent="Saving promotion choices…";
+  const {data:{user}}=await client.auth.getUser();
+  const {error}=await client.from("platform_settings").upsert({setting_key:"homepage_promotions",setting_value:{manual_release_ids:manual,excluded_auto_release_ids:excluded},updated_by:user?.id||null,updated_at:new Date().toISOString()},{onConflict:"setting_key"});
+  button.disabled=false;
+  message.textContent=error?"Could not save: "+error.message:"Promotion choices saved successfully.";
+}
+
 async function checkAdminAccess(){
   const {data:{user},error} = await client.auth.getUser();
 
@@ -198,6 +235,7 @@ async function checkAdminAccess(){
   );
 
   adminMessage.textContent = "Administrator access confirmed.";
+  if(membership.role === "master_admin") await loadPromotionManager();
   window.currentAdmin = membership;
 }
 
@@ -758,6 +796,7 @@ if (data?.error) {
   await loadAdminMembers();
 });
   
+  document.getElementById("savePromotionSettingsButton")?.addEventListener("click",savePromotionManager);
   checkAdminAccess();
 </script>
 </body>
