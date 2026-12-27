@@ -451,31 +451,14 @@
   async function loadPublicCatalogue(){
     const setLoadingError=(id,message)=>{const el=document.getElementById(id);if(el)el.innerHTML='<p class="notice">'+escapeHTML(message)+'</p>';};
     if(!window.zedwestSupabase){
-      setLoadingError('categorySections','Music is temporarily unavailable because the database connection is not ready.');
+      setLoadingError('categorySections','Music connection is unavailable. Please refresh shortly.');
       setLoadingError('collectionCards','Music is temporarily unavailable.');
       setLoadingError('videoCards','Music is temporarily unavailable.');
       return;
     }
-    try{
-      // Load the public catalogue first. Artist profiles and engagement must never block songs.
-      const {data,error}=await window.zedwestSupabase.from('music_releases')
-        .select('id,artist_id,title,release_type,category,subgenre,media_path,cover_image_path,view_count,created_at')
-        .eq('publication_status','published').order('created_at',{ascending:false}).limit(1000);
-      if(error)throw error;
-      releaseCache=data||[];
-      const artistIds=[...new Set(releaseCache.map(x=>x.artist_id).filter(Boolean))];
-      let artistMap={};
-      if(artistIds.length){
-        const {data:artists,error:artistError}=await window.zedwestSupabase.from('artist_profiles').select('id,stage_name').in('id',artistIds);
-        if(artistError)console.warn('Artist names could not be loaded:',artistError);
-        (artists||[]).forEach(a=>artistMap[a.id]=a.stage_name);
-      }
-      releaseCache.forEach(item=>{
-        item.artistName=artistMap[item.artist_id]||'Independent artist';
-        item.media_url=mediaIsDirectURL(item.media_path)?item.media_path:(item.media_path?window.zedwestSupabase.storage.from('music-media').getPublicUrl(item.media_path).data.publicUrl:null);
-        item.cover_url=mediaIsDirectURL(item.cover_image_path)?item.cover_image_path:(item.cover_image_path?window.zedwestSupabase.storage.from('music-media').getPublicUrl(item.cover_image_path).data.publicUrl:null);
-      });
 
+    // Render the catalogue without waiting for artist profiles, charts, followers or likes.
+    const renderCatalogue=()=>{
       const singles=releaseCache.filter(x=>x.release_type==='single_audio');
       const collections=releaseCache.filter(x=>x.release_type==='ep'||x.release_type==='album');
       const videos=releaseCache.filter(x=>x.release_type==='music_video');
@@ -493,11 +476,44 @@
       videoGrid.innerHTML=videos.length?videos.map(releaseCard).join(''):'<p class="notice">No published music videos yet. Check back soon.</p>';
       videoNotice.textContent=videos.length?'Published videos are listed separately from audio releases.':'Artists’ published videos will appear here.';
       filterCards();
+    };
 
-      // These secondary sections load independently after songs are already visible.
+    try{
+      const catalogueRequest=window.zedwestSupabase.from('music_releases')
+        .select('id,artist_id,title,release_type,category,subgenre,media_path,cover_image_path,view_count,created_at')
+        .eq('publication_status','published').order('created_at',{ascending:false}).limit(1000);
+      const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('The music database took too long to respond. Please refresh and try again.')),12000));
+      const {data,error}=await Promise.race([catalogueRequest,timeout]);
+      if(error)throw error;
+
+      releaseCache=(data||[]).map(item=>({
+        ...item,
+        artistName:'Independent artist',
+        media_url:mediaIsDirectURL(item.media_path)?item.media_path:(item.media_path?window.zedwestSupabase.storage.from('music-media').getPublicUrl(item.media_path).data.publicUrl:null),
+        cover_url:mediaIsDirectURL(item.cover_image_path)?item.cover_image_path:(item.cover_image_path?window.zedwestSupabase.storage.from('music-media').getPublicUrl(item.cover_image_path).data.publicUrl:null)
+      }));
+
+      // IMPORTANT: show all songs now. Nothing else is awaited before this render.
+      renderCatalogue();
+
+      // Load secondary content in the background; failures here cannot hide the songs.
       loadHomepageCharts().catch(error=>console.warn('Homepage charts failed:',error));
       loadArtistDirectory().catch(error=>console.warn('Artist directory failed:',error));
       loadEngagementSummaries().catch(error=>console.warn('Engagement summaries failed:',error));
+
+      // Artist names are optional decoration. Fetch them after the music is already visible.
+      const artistIds=[...new Set(releaseCache.map(x=>x.artist_id).filter(Boolean))];
+      if(artistIds.length){
+        window.zedwestSupabase.from('artist_profiles').select('id,stage_name').in('id',artistIds)
+          .then(({data:artists,error:artistError})=>{
+            if(artistError){console.warn('Artist names could not be loaded:',artistError);return;}
+            const artistMap={};
+            (artists||[]).forEach(artist=>artistMap[artist.id]=artist.stage_name);
+            releaseCache.forEach(item=>{item.artistName=artistMap[item.artist_id]||'Independent artist';});
+            renderCatalogue();
+          }).catch(error=>console.warn('Artist name lookup failed:',error));
+      }
+
       const linkedRelease=new URLSearchParams(window.location.search).get('release');
       if(linkedRelease)openRelease(linkedRelease);
     }catch(error){
