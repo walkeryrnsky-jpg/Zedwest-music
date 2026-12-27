@@ -774,18 +774,26 @@
   function closeReleaseDetail(){document.getElementById('releaseDetail').classList.remove('open');document.body.style.overflow='';}
   window.copyWebsiteLink=copyWebsiteLink;window.toggleArtistFollow=toggleArtistFollow;window.openRelease=openRelease;window.closeReleaseDetail=closeReleaseDetail;window.shareRelease=shareRelease;window.downloadRelease=downloadRelease;window.toggleReleaseLike=toggleReleaseLike;window.submitReleaseComment=submitReleaseComment;
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeReleaseDetail();});
+  // The connection-status banner was intentionally removed from the homepage.
+  // Never let its missing DOM element prevent the public music catalogue from starting.
   if(window.zedwestSupabase){
-    statusEl.textContent='Supabase client loaded. Checking project…';
-    statusEl.classList.add('ok');
-    window.zedwestSupabase.auth.getSession().then(({data,error})=>{
-      if(error){statusEl.textContent='Supabase responded with an error: '+error.message;statusEl.classList.add('bad');return;}
-      statusEl.textContent=data.session?'Connected · You are signed in.':'Connected to Supabase · Public browsing remains open.';/* Keep public homepage visible; dashboard opens from the login action. */
-    }).catch(()=>{statusEl.textContent='Could not reach Supabase. Check your internet connection and project settings.';statusEl.classList.add('bad');});
+    if(statusEl){
+      statusEl.textContent='Supabase client loaded. Checking project…';
+      statusEl.classList.add('ok');
+      window.zedwestSupabase.auth.getSession().then(({data,error})=>{
+        if(error){statusEl.textContent='Supabase responded with an error: '+error.message;statusEl.classList.add('bad');return;}
+        statusEl.textContent=data.session?'Connected · You are signed in.':'Connected to Supabase · Public browsing remains open.';
+      }).catch(()=>{statusEl.textContent='Could not reach Supabase. Check your internet connection and project settings.';statusEl.classList.add('bad');});
+    }
+    // Start songs immediately; do not wait for auth/session status.
     loadPublicCatalogue();
     window.setInterval(()=>{if(releaseCache.length)loadHomepageCharts();},60000);
   }else{
-    statusEl.textContent=window.zedwestSupabaseError||'Supabase client could not be initialized.';
-    statusEl.classList.add('bad');
+    if(statusEl){
+      statusEl.textContent=window.zedwestSupabaseError||'Supabase client could not be initialized.';
+      statusEl.classList.add('bad');
+    }
+    console.error(window.zedwestSupabaseError||'Supabase client could not be initialized.');
   }
   document.getElementById('signupButton').addEventListener('click',async()=>{
     const button=document.getElementById('signupButton');
