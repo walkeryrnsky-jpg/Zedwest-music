@@ -219,7 +219,7 @@ async function submitRelease(ev){
   createdReleaseId=created.id;
 
   if(isCollection){
-   const tracks=mediaFiles.map((file,index)=>({release_id:createdReleaseId,track_number:index+1,title:file.name.replace(/\\.[^.]+$/,"").replace(/[_-]+/g," ").trim()||("Track "+(index+1)),media_path:uploadedMediaPaths[index]}));
+   const tracks=mediaFiles.map((file,index)=>({release_id:createdReleaseId,track_number:index+1,title:file.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim()||("Track "+(index+1)),media_path:uploadedMediaPaths[index]}));
    const {error:trackError}=await db.from("music_release_tracks").insert(tracks);
    if(trackError)throw new Error("Release was uploaded but its track list could not be saved: "+trackError.message);
   }
