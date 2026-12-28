@@ -65,6 +65,7 @@ label{display:block;font-size:13px;color:#cbd5e2;margin:8px 0 5px}input,textarea
   accept="image/jpeg,image/png,image/webp"
   required
 >
+<div class="panel" style="margin:14px 0;padding:14px"><strong>Request a trending feature (optional)</strong><p class="small">Requests are reviewed by an administrator. They do not go live automatically.</p><label><input id="requestTrendingWeek" type="checkbox" style="width:auto"> Request Trending This Week</label><label><input id="requestTrendingMonth" type="checkbox" style="width:auto"> Request Trending This Month</label></div>
 <label>Upload fee (Kwacha)</label><select id="uploadFee"><option value="30">Audio — K30</option><option value="60">Music video — K60</option><option value="100">EP — K100</option><option value="150">Album — K150</option></select>
 <div class="actions"><button class="btn" id="submitRelease" type="submit">Upload and submit for review</button></div><div id="uploadStatus" class="small"></div>
 </form></div>
@@ -72,6 +73,7 @@ label{display:block;font-size:13px;color:#cbd5e2;margin:8px 0 5px}input,textarea
 <section id="bookingsPage" class="tabpage"><div class="panel"><div class="section-title"><h2>Booking requests</h2><button class="btn ghost" id="refreshBookings">Refresh</button></div><p class="small">Requests from visitors who want to book you for an event.</p><div id="bookingRequests" class="empty">Loading booking requests…</div></div></section>
 <section id="releasesPage" class="tabpage"><div class="panel"><div class="section-title"><h2>My releases</h2><button class="btn ghost" id="refreshReleases">Refresh</button></div><div id="myReleases" class="empty">Loading…</div></div></section>
 <section id="reviewPage" class="tabpage"><div class="panel"><div class="section-title"><h2>Release review queue</h2><button class="btn ghost" id="refreshQueue">Refresh</button></div><p class="small">Review and publish actions are enforced by Supabase permissions. Releases cannot be published until payment is verified.</p><div id="reviewQueue" class="empty">Loading review queue…</div></div></section>
+<section id="featuresPage" class="tabpage"><div class="panel"><div class="section-title"><h2>Trending & Promotion Manager</h2><button class="btn ghost" id="refreshFeatures">Refresh</button></div><p class="small">Approve artist requests, choose songs for promotion or charts, and exclude songs from automatic rankings. Removing a feature never deletes the release.</p><div id="featureRequests" class="empty">Loading requests…</div><h2 style="margin-top:22px">Manual selections & exclusions</h2><label>Song / release</label><select id="featureReleaseSelect"><option value="">Choose a published song</option></select><div class="grid"><div><label>Section</label><select id="featureTypeSelect"><option value="promotion">On Promotion</option><option value="trending_week">Trending This Week</option><option value="trending_month">Trending This Month</option><option value="ranking_today">Trending Today ranking</option><option value="ranking_week">Automatic weekly ranking</option><option value="ranking_month">Automatic monthly ranking</option></select></div><div><label>Action</label><select id="featureActionSelect"><option value="include">Feature / include song</option><option value="exclude">Remove from automatic chart</option></select></div></div><div class="actions"><button class="btn" id="saveFeatureControl">Save selection</button></div><div id="featureControlsList" class="empty">Loading selections…</div></div></section>
 <section id="manageReleasesPage" class="tabpage"><div class="panel"><div class="section-title"><h2>Manage music releases</h2><button class="btn ghost" id="refreshManageReleases">Refresh</button></div><p class="small">Edit release details or remove a release from the platform. Deleting a release also removes its linked media files.</p><div id="manageReleasesList" class="empty">Loading releases…</div></div></section>
 <section id="artistsPage" class="tabpage"><div class="panel"><h2>Artist directory</h2><div id="artistsList" class="empty">Loading artists…</div></div></section>
 <section id="usersPage" class="tabpage"><div class="panel"><h2>User directory</h2><p class="small">Visible only when your database policies grant access.</p><div id="usersList" class="empty">Loading users…</div></div></section>
@@ -329,6 +331,10 @@ async function submitRelease(ev){
   const {error:tracksError}=await db.from("music_release_tracks").insert(tracks);
   if(tracksError)throw Error("The release was created but its track list could not be saved: "+tracksError.message);
  }
+ const requestedFeatures=[];
+ if($("requestTrendingWeek").checked)requestedFeatures.push({release_id:createdReleaseId,artist_id:user.id,feature_type:"trending_week"});
+ if($("requestTrendingMonth").checked)requestedFeatures.push({release_id:createdReleaseId,artist_id:user.id,feature_type:"trending_month"});
+ if(requestedFeatures.length){const {error:requestError}=await db.from("music_feature_requests").insert(requestedFeatures);if(requestError)throw Error("Release uploaded but trending request could not be submitted: "+requestError.message);}
  status("uploadStatus",isCollection?"EP/album submitted with "+mediaFiles.length+" tracks. It is pending payment verification and review.":"Upload submitted. Your release is pending payment verification and review.","ok");
  $("uploadForm").reset();updateMediaPicker();await loadMyReleases();showPage("releasesPage");
  }catch(e){
@@ -373,6 +379,45 @@ async function reviewRelease(id,action){
  const {error}=await db.from("music_releases").update(changes).eq("id",id);
  if(error){alert("Update failed: "+error.message);return}
  await loadReviewQueue();
+}
+async function loadFeatureManager(){
+ if(!can("review_releases"))return;
+ const requestsBox=$("featureRequests"),controlsBox=$("featureControlsList");
+ requestsBox.className="empty";requestsBox.textContent="Loading pending artist requests…";
+ const {data:req,error:reqErr}=await db.from("music_feature_requests").select("id,release_id,artist_id,feature_type,status,requested_at,music_releases(title,release_type,publication_status)").eq("status","pending").order("requested_at",{ascending:true});
+ if(reqErr){requestsBox.textContent="Could not load requests: "+reqErr.message;return}
+ requestsBox.className="";
+ requestsBox.innerHTML=(req||[]).map(x=>'<article class="item"><div class="item-head"><strong>'+esc(x.music_releases?.title||"Release")+'</strong><span class="tag gold">PENDING</span></div><p class="small">'+esc(x.feature_type==="trending_week"?"Trending This Week":"Trending This Month")+' · Artist '+esc(x.artist_id)+' · '+esc(formatUploadAge(x.requested_at))+'</p><div class="actions"><button class="btn" data-request-approve="'+esc(x.id)+'">Approve</button><button class="btn danger" data-request-reject="'+esc(x.id)+'">Reject</button></div></article>').join("")||'<div class="empty">No pending trending requests.</div>';
+ requestsBox.querySelectorAll("[data-request-approve]").forEach(b=>b.onclick=()=>reviewFeatureRequest(b.dataset.requestApprove,"approved"));
+ requestsBox.querySelectorAll("[data-request-reject]").forEach(b=>b.onclick=()=>reviewFeatureRequest(b.dataset.requestReject,"rejected"));
+ const {data:releasesData,error:releaseErr}=await db.from("music_releases").select("id,title,release_type").eq("publication_status","published").order("title").limit(500);
+ if(releaseErr){controlsBox.textContent="Could not load published songs: "+releaseErr.message;return}
+ $("featureReleaseSelect").innerHTML='<option value="">Choose a published song</option>'+(releasesData||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+' · '+esc(x.release_type)+'</option>').join("");
+ const {data:controls,error:controlErr}=await db.from("music_feature_controls").select("id,feature_type,release_id,action,created_at,music_releases(title)").order("created_at",{ascending:false}).limit(200);
+ if(controlErr){controlsBox.textContent="Could not load feature controls: "+controlErr.message;return}
+ controlsBox.className="";
+ controlsBox.innerHTML=(controls||[]).map(x=>'<article class="item"><div class="item-head"><strong>'+esc(x.music_releases?.title||"Release")+'</strong><span class="tag">'+esc(x.feature_type.replaceAll("_"," "))+' · '+esc(x.action)+'</span></div><button class="btn danger" data-feature-remove="'+esc(x.id)+'">Remove control</button></article>').join("")||'<div class="empty">No manual selections or exclusions.</div>';
+ controlsBox.querySelectorAll("[data-feature-remove]").forEach(b=>b.onclick=()=>removeFeatureControl(b.dataset.featureRemove));
+}
+async function reviewFeatureRequest(id,statusValue){
+ if(!can("review_releases"))return;
+ const {error}=await db.from("music_feature_requests").update({status:statusValue,reviewed_at:new Date().toISOString(),reviewed_by:user.id}).eq("id",id);
+ if(error){alert("Could not update request: "+error.message);return}
+ await loadFeatureManager();
+}
+async function saveFeatureControl(){
+ if(!can("review_releases"))return;
+ const releaseId=$("featureReleaseSelect").value,featureType=$("featureTypeSelect").value,action=$("featureActionSelect").value;
+ if(!releaseId){alert("Choose a published song first.");return}
+ const {error}=await db.from("music_feature_controls").upsert({feature_type:featureType,release_id:releaseId,action,selected_by:user.id},{onConflict:"feature_type,release_id"});
+ if(error){alert("Could not save feature selection: "+error.message);return}
+ await loadFeatureManager();alert("Feature selection saved. The homepage chart will use this control.");
+}
+async function removeFeatureControl(id){
+ if(!can("review_releases")||!confirm("Remove this feature control? The song itself will remain published."))return;
+ const {error}=await db.from("music_feature_controls").delete().eq("id",id);
+ if(error){alert("Could not remove control: "+error.message);return}
+ await loadFeatureManager();
 }
 async function loadManageReleases(){
  const box=$("manageReleasesList");
@@ -540,6 +585,7 @@ async function init(){
  else{
  $("overviewText").textContent="Your available tools are controlled by your Supabase administrator permissions.";
  if(can("review_releases")||can("verify_payments"))addNav("Release review","reviewPage");
+ if(can("review_releases"))addNav("Trending & Promotion","featuresPage");
  if(can("review_releases"))addNav("Manage releases","manageReleasesPage");
  if(isMaster()||can("manage_artists"))addNav("Artists","artistsPage");
  if(isMaster()||can("manage_users"))addNav("Users","usersPage");
@@ -547,7 +593,7 @@ async function init(){
  }
  $("loading").classList.add("hidden");$("workspace").classList.remove("hidden");
  if(!admin){showPage("profilePage");await loadProfile();await loadMyReleases();await loadBookingRequests()}
- else{if(can("review_releases")||can("verify_payments"))await loadReviewQueue();if(can("review_releases"))await loadManageReleases();if(isMaster()||can("manage_artists"))await loadArtists();if(isMaster()){
+ else{if(can("review_releases")||can("verify_payments"))await loadReviewQueue();if(can("review_releases"))await loadManageReleases();if(can("review_releases"))await loadFeatureManager();if(isMaster()||can("manage_artists"))await loadArtists();if(isMaster()){
  await loadAdminMembers();
  await loadPlatformSettings();
  }
@@ -556,6 +602,7 @@ async function init(){
 $("logout").onclick=async()=>{if(db)await db.auth.signOut();location.replace("index.html")};
 $("avatarFile").addEventListener("change",()=>uploadArtistVisual("avatar"));$("artistCoverFile").addEventListener("change",()=>uploadArtistVisual("cover"));$("saveProfile").onclick=saveProfile;$("uploadForm").addEventListener("submit",submitRelease);
 $("refreshBookings").onclick=loadBookingRequests;$("refreshReleases").onclick=loadMyReleases;$("refreshHome").onclick=loadMyReleases;$("refreshQueue").onclick=loadReviewQueue;$("refreshManageReleases").onclick=loadManageReleases;
+$("refreshFeatures").onclick=loadFeatureManager;$("saveFeatureControl").onclick=saveFeatureControl;
 $("inviteAdmin").onclick=inviteAdmin;
   $("loadSettings").onclick=loadPlatformSettings;
 $("saveSettings").onclick=savePlatformSettings;
