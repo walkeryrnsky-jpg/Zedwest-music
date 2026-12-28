@@ -72,6 +72,7 @@ label{display:block;font-size:13px;color:#cbd5e2;margin:8px 0 5px}input,textarea
 <section id="bookingsPage" class="tabpage"><div class="panel"><div class="section-title"><h2>Booking requests</h2><button class="btn ghost" id="refreshBookings">Refresh</button></div><p class="small">Requests from visitors who want to book you for an event.</p><div id="bookingRequests" class="empty">Loading booking requests…</div></div></section>
 <section id="releasesPage" class="tabpage"><div class="panel"><div class="section-title"><h2>My releases</h2><button class="btn ghost" id="refreshReleases">Refresh</button></div><div id="myReleases" class="empty">Loading…</div></div></section>
 <section id="reviewPage" class="tabpage"><div class="panel"><div class="section-title"><h2>Release review queue</h2><button class="btn ghost" id="refreshQueue">Refresh</button></div><p class="small">Review and publish actions are enforced by Supabase permissions. Releases cannot be published until payment is verified.</p><div id="reviewQueue" class="empty">Loading review queue…</div></div></section>
+<section id="manageReleasesPage" class="tabpage"><div class="panel"><div class="section-title"><h2>Manage music releases</h2><button class="btn ghost" id="refreshManageReleases">Refresh</button></div><p class="small">Edit release details or remove a release from the platform. Deleting a release also removes its linked media files.</p><div id="manageReleasesList" class="empty">Loading releases…</div></div></section>
 <section id="artistsPage" class="tabpage"><div class="panel"><h2>Artist directory</h2><div id="artistsList" class="empty">Loading artists…</div></div></section>
 <section id="usersPage" class="tabpage"><div class="panel"><h2>User directory</h2><p class="small">Visible only when your database policies grant access.</p><div id="usersList" class="empty">Loading users…</div></div></section>
 <section id="adminsPage" class="tabpage"><div class="panel"><h2>Administrator accounts</h2><p class="small">Only the Master Admin can manage additional administrators. Invitations require the secured <code>invite-admin</code> Edge Function.</p><label>Administrator email</label><input id="newAdminEmail" type="email" placeholder="newadmin@example.com"><div class="grid"><label><input type="checkbox" id="permAll" style="width:auto"> Full access</label><label><input type="checkbox" id="permReview" style="width:auto"> Review releases</label><label><input type="checkbox" id="permPayments" style="width:auto"> Verify payments</label></div><div class="actions"><button class="btn" id="inviteAdmin">Send invitation</button></div><div id="inviteStatus" class="small"></div><div id="adminMembers"></div></div></section>
@@ -348,6 +349,60 @@ async function reviewRelease(id,action){
  if(error){alert("Update failed: "+error.message);return}
  await loadReviewQueue();
 }
+async function loadManageReleases(){
+ const box=$("manageReleasesList");
+ if(!can("review_releases")){box.textContent="Your account does not have permission to manage releases.";return}
+ box.className="empty";box.textContent="Loading all music releases…";
+ const {data,error}=await db.from("music_releases")
+  .select("id,title,release_type,category,publication_status,payment_status,view_count,download_count,artist_id,media_path,cover_image_path,payment_proof_path,created_at")
+  .order("created_at",{ascending:false}).limit(500);
+ if(error){box.textContent="Could not load releases: "+error.message;return}
+ const rows=data||[];
+ box.className="";
+ box.innerHTML=rows.map(r=>'<article class="item"><div class="item-head"><strong>'+esc(r.title||"Untitled release")+'</strong><span class="tag">'+esc(r.publication_status||"pending")+'</span></div><p class="small">'+esc(r.release_type||"release")+' · '+esc(r.category||"")+' · Payment: '+esc(r.payment_status||"pending")+'</p><p class="small">Views: '+esc(r.view_count??0)+' · Downloads: '+esc(r.download_count??0)+'</p><div class="actions"><button class="btn" data-manage-edit="'+esc(r.id)+'">Edit details</button><button class="btn danger" data-manage-delete="'+esc(r.id)+'">Delete release</button></div></article>').join("")||'<div class="empty">No releases have been uploaded yet.</div>';
+ box.querySelectorAll("[data-manage-edit]").forEach(b=>b.onclick=()=>editManagedRelease(b.dataset.manageEdit));
+ box.querySelectorAll("[data-manage-delete]").forEach(b=>b.onclick=()=>deleteManagedRelease(b.dataset.manageDelete));
+}
+async function editManagedRelease(id){
+ if(!can("review_releases")){alert("You do not have permission to edit releases.");return}
+ const {data:r,error:readError}=await db.from("music_releases").select("title,category,release_type").eq("id",id).single();
+ if(readError){alert("Could not open release details: "+readError.message);return}
+ const title=prompt("Edit release title:",r.title||"");
+ if(title===null)return;
+ if(!title.trim()){alert("Release title cannot be empty.");return}
+ const category=prompt("Edit music category:",r.category||"Other");
+ if(category===null)return;
+ const type=prompt("Release type (single_audio, ep, album, music_video):",r.release_type||"single_audio");
+ if(type===null)return;
+ if(!["single_audio","ep","album","music_video"].includes(type.trim())){alert("Choose single_audio, ep, album or music_video.");return}
+ const {error}=await db.from("music_releases").update({title:title.trim(),category:category.trim()||"Other",release_type:type.trim()}).eq("id",id);
+ if(error){alert("Could not save release changes: "+error.message);return}
+ alert("Release details updated successfully.");
+ await loadManageReleases();
+}
+async function deleteManagedRelease(id){
+ if(!can("review_releases")){alert("You do not have permission to delete releases.");return}
+ if(!confirm("Permanently delete this release and its uploaded media? This cannot be undone."))return;
+ const {data:r,error:readError}=await db.from("music_releases").select("id,media_path,cover_image_path,payment_proof_path").eq("id",id).single();
+ if(readError){alert("Could not load release before deletion: "+readError.message);return}
+ const paths=[];
+ [r.media_path,r.cover_image_path].forEach(p=>{if(p&&!paths.includes(p))paths.push(p)});
+ const {data:trackRows,error:trackError}=await db.from("music_release_tracks").select("media_path").eq("release_id",id);
+ if(trackError&& !/does not exist|could not find the table/i.test(trackError.message)){alert("Could not check EP/album tracks: "+trackError.message);return}
+ (trackRows||[]).forEach(t=>{if(t.media_path&&!paths.includes(t.media_path))paths.push(t.media_path)});
+ if(paths.length){
+  const {error:mediaError}=await db.storage.from(BUCKET).remove(paths);
+  if(mediaError){alert("Media files could not be removed, so the release record was kept: "+mediaError.message);return}
+ }
+ if(r.payment_proof_path){
+  const {error:proofError}=await db.storage.from("payment-proofs").remove([r.payment_proof_path]);
+  if(proofError){alert("Payment screenshot could not be removed: "+proofError.message+". The release record was kept.");return}
+ }
+ const {error}=await db.from("music_releases").delete().eq("id",id);
+ if(error){alert("Delete failed: "+error.message);return}
+ alert("Release deleted successfully.");
+ await loadManageReleases();
+}
 async function loadArtists(){
  const box=$("artistsList");box.textContent="Loading artists…";
  const {data,error}=await db.from("artist_profiles").select("id,stage_name,bio,country,province,district,town,verification_status,created_at").order("stage_name").limit(200);
@@ -460,13 +515,14 @@ async function init(){
  else{
  $("overviewText").textContent="Your available tools are controlled by your Supabase administrator permissions.";
  if(can("review_releases")||can("verify_payments"))addNav("Release review","reviewPage");
+ if(can("review_releases"))addNav("Manage releases","manageReleasesPage");
  if(isMaster()||can("manage_artists"))addNav("Artists","artistsPage");
  if(isMaster()||can("manage_users"))addNav("Users","usersPage");
  if(isMaster()) {addNav("Admin accounts","adminsPage");addNav("Platform settings","settingsPage")}
  }
  $("loading").classList.add("hidden");$("workspace").classList.remove("hidden");
  if(!admin){showPage("profilePage");await loadProfile();await loadMyReleases();await loadBookingRequests()}
- else{if(can("review_releases")||can("verify_payments"))await loadReviewQueue();if(isMaster()||can("manage_artists"))await loadArtists();if(isMaster()){
+ else{if(can("review_releases")||can("verify_payments"))await loadReviewQueue();if(can("review_releases"))await loadManageReleases();if(isMaster()||can("manage_artists"))await loadArtists();if(isMaster()){
  await loadAdminMembers();
  await loadPlatformSettings();
  }
@@ -474,7 +530,7 @@ async function init(){
 }
 $("logout").onclick=async()=>{if(db)await db.auth.signOut();location.replace("index.html")};
 $("avatarFile").addEventListener("change",()=>uploadArtistVisual("avatar"));$("artistCoverFile").addEventListener("change",()=>uploadArtistVisual("cover"));$("saveProfile").onclick=saveProfile;$("uploadForm").addEventListener("submit",submitRelease);
-$("refreshBookings").onclick=loadBookingRequests;$("refreshReleases").onclick=loadMyReleases;$("refreshHome").onclick=loadMyReleases;$("refreshQueue").onclick=loadReviewQueue;
+$("refreshBookings").onclick=loadBookingRequests;$("refreshReleases").onclick=loadMyReleases;$("refreshHome").onclick=loadMyReleases;$("refreshQueue").onclick=loadReviewQueue;$("refreshManageReleases").onclick=loadManageReleases;
 $("inviteAdmin").onclick=inviteAdmin;
   $("loadSettings").onclick=loadPlatformSettings;
 $("saveSettings").onclick=savePlatformSettings;
