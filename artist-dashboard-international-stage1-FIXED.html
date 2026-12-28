@@ -288,7 +288,7 @@ function updateMediaPicker(){
  input.accept=type==="music_video"?"video/*":"audio/*";
  input.multiple=isCollection;
  input.value="";
- $("mediaFileHint").textContent=isCollection?"Select 2–30 audio files together for this "+(type==="ep"?"EP":"album").+". Maximum 100 MB per file and 500 MB total.":"Select exactly one "+(type==="music_video"?"video file":"audio file")+". Maximum 100 MB.";
+ $("mediaFileHint").textContent=isCollection?"Select 2–30 audio files together for this "+(type==="ep"?"EP":"album")+". Maximum 100 MB per file and 500 MB total.":"Select exactly one "+(type==="music_video"?"video file":"audio file")+". Maximum 100 MB.";
  $("selectedMediaCount").textContent="No files selected.";
 }
 $("releaseType").addEventListener("change",updateMediaPicker);
