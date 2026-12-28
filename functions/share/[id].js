@@ -24,10 +24,9 @@ function storageUrl(value) {
 }
 
 export async function onRequest({ request, params }) {
-  const id = String(params.id || "");
-  if (!/^[0-9a-f-]{36}$/i.test(id)) {
-    return new Response("Invalid release link", { status: 404 });
-  }
+  const requested = String(params.id || "");
+  const isUuid = /^[0-9a-f-]{36}$/i.test(requested);
+  const slugify = value => String(value || "").normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 110);
 
   const headers = {
     apikey: SUPABASE_KEY,
@@ -35,11 +34,28 @@ export async function onRequest({ request, params }) {
   };
 
   try {
-    const endpoint = SUPABASE_URL + "/rest/v1/music_releases?select=id,title,release_type,category,cover_image_path,artist_id,publication_status&id=eq." + encodeURIComponent(id) + "&publication_status=eq.published&limit=1";
+    const endpoint = SUPABASE_URL + "/rest/v1/music_releases?select=id,title,release_type,category,cover_image_path,artist_id,publication_status,created_at&publication_status=eq.published&order=created_at.desc&limit=1000";
     const response = await fetch(endpoint, { headers });
     if (!response.ok) throw new Error("Release lookup failed: " + response.status);
-    const rows = await response.json();
-    if (!Array.isArray(rows) || !rows.length) {
+    let rows = await response.json();
+    if (!Array.isArray(rows)) rows = [];
+
+    if (isUuid) {
+      rows = rows.filter(row => String(row.id).toLowerCase() === requested.toLowerCase());
+    } else {
+      const artistIds = [...new Set(rows.map(row => row.artist_id).filter(Boolean))];
+      let artistsForSlug = [];
+      if (artistIds.length) {
+        const inList = artistIds.map(id => '"' + id + '"').join(",");
+        const artistLookup = SUPABASE_URL + "/rest/v1/artist_profiles?select=id,stage_name&id=in.(" + encodeURIComponent(inList) + ")&limit=1000";
+        const artistLookupResponse = await fetch(artistLookup, { headers });
+        if (artistLookupResponse.ok) artistsForSlug = await artistLookupResponse.json();
+      }
+      const names = new Map((artistsForSlug || []).map(item => [item.id, item.stage_name || "Independent artist"]));
+      rows = rows.filter(row => slugify((row.title || "") + " " + (names.get(row.artist_id) || "Independent artist")) === requested);
+    }
+
+    if (!rows.length) {
       return new Response("This release is unavailable or not published.", {
         status: 404,
         headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }
