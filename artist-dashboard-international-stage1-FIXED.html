@@ -71,10 +71,10 @@ label{display:block;font-size:13px;color:#cbd5e2;margin:8px 0 5px}input,textarea
 </form></div>
 </section>
 <section id="bookingsPage" class="tabpage"><div class="panel"><div class="section-title"><h2>Booking requests</h2><button class="btn ghost" id="refreshBookings">Refresh</button></div><p class="small">Requests from visitors who want to book you for an event.</p><div id="bookingRequests" class="empty">Loading booking requests…</div></div></section>
-<section id="releasesPage" class="tabpage"><div class="panel"><div class="section-title"><h2>My releases</h2><button class="btn ghost" id="refreshReleases">Refresh</button></div><div id="myReleases" class="empty">Loading…</div></div></section>
+<section id="releasesPage" class="tabpage"><div class="panel"><div class="section-title"><h2>Your Songs</h2><button class="btn ghost" id="refreshReleases">Refresh</button></div><div id="myReleases" class="empty">Loading…</div></div></section>
 <section id="reviewPage" class="tabpage"><div class="panel"><div class="section-title"><h2>Release review queue</h2><button class="btn ghost" id="refreshQueue">Refresh</button></div><p class="small">Review and publish actions are enforced by Supabase permissions. Releases cannot be published until payment is verified.</p><div id="reviewQueue" class="empty">Loading review queue…</div></div></section>
 <section id="featuresPage" class="tabpage"><div class="panel"><div class="section-title"><h2>Trending & Promotion Manager</h2><button class="btn ghost" id="refreshFeatures">Refresh</button></div><p class="small">Approve artist requests, choose songs for promotion or charts, and exclude songs from automatic rankings. Removing a feature never deletes the release.</p><div id="featureRequests" class="empty">Loading requests…</div><h2 style="margin-top:22px">Manual selections & exclusions</h2><label>Song / release</label><select id="featureReleaseSelect"><option value="">Choose a published song</option></select><div class="grid"><div><label>Section</label><select id="featureTypeSelect"><option value="promotion">On Promotion</option><option value="trending_week">Trending This Week</option><option value="trending_month">Trending This Month</option><option value="ranking_today">Trending Today ranking</option><option value="ranking_week">Automatic weekly ranking</option><option value="ranking_month">Automatic monthly ranking</option></select></div><div><label>Action</label><select id="featureActionSelect"><option value="include">Feature / include song</option><option value="exclude">Remove from automatic chart</option></select></div></div><div class="actions"><button class="btn" id="saveFeatureControl">Save selection</button></div><div id="featureControlsList" class="empty">Loading selections…</div></div></section>
-<section id="manageReleasesPage" class="tabpage"><div class="panel"><div class="section-title"><h2>Manage music releases</h2><button class="btn ghost" id="refreshManageReleases">Refresh</button></div><p class="small">Edit release details or remove a release from the platform. Deleting a release also removes its linked media files.</p><div id="manageReleasesList" class="empty">Loading releases…</div></div></section>
+<section id="manageReleasesPage" class="tabpage"><div class="panel"><div class="section-title"><h2>Your Songs</h2><button class="btn ghost" id="refreshManageReleases">Refresh</button></div><p class="small">All uploaded songs, EPs, albums and videos appear here from newest to oldest. Use Edit details to update a release without changing its upload date. Deleting a release also removes its linked media files.</p><div id="manageReleasesList" class="empty">Loading releases…</div></div></section>
 <section id="artistsPage" class="tabpage"><div class="panel"><h2>Artist directory</h2><div id="artistsList" class="empty">Loading artists…</div></div></section>
 <section id="usersPage" class="tabpage"><div class="panel"><h2>User directory</h2><p class="small">Visible only when your database policies grant access.</p><div id="usersList" class="empty">Loading users…</div></div></section>
 <section id="adminsPage" class="tabpage"><div class="panel"><h2>Administrator accounts</h2><p class="small">Only the Master Admin can manage additional administrators. Invitations require the secured <code>invite-admin</code> Edge Function.</p><label>Administrator email</label><input id="newAdminEmail" type="email" placeholder="newadmin@example.com"><div class="grid"><label><input type="checkbox" id="permAll" style="width:auto"> Full access</label><label><input type="checkbox" id="permReview" style="width:auto"> Review releases</label><label><input type="checkbox" id="permPayments" style="width:auto"> Verify payments</label></div><div class="actions"><button class="btn" id="inviteAdmin">Send invitation</button></div><div id="inviteStatus" class="small"></div><div id="adminMembers"></div></div></section>
@@ -280,9 +280,19 @@ function releaseCard(r,adminMode=false){
  return `<article class="item"><div class="item-head"><strong>${esc(r.title||"Untitled release")}</strong><span class="tag ${state==="published"?"green":state==="rejected"?"red":"gold"}">${esc(state)}</span></div><p class="small">${esc(r.release_type||"release")} · ${esc(r.category||"")} · Payment: ${esc(pay)} · K${esc(r.upload_fee_kwacha??"—")}</p>${adminDetails}<p class="small">${formatUploadAge(r.created_at)}</p></article>`;
 }
   function renderReleaseLists(){
- const cards=releases.map(r=>releaseCard(r)).join("")||'<div class="empty">You have not submitted any releases yet.</div>';
- $("myReleases").innerHTML=cards;$("recentReleases").innerHTML=releases.slice(0,4).map(r=>releaseCard(r)).join("")||'<div class="empty">Your first release will appear here.</div>';
+ const cards=releases.map(r=>{const edit=r.publication_status==="pending"?'<div class="actions"><button class="btn" data-own-edit="'+esc(r.id)+'">Edit details</button></div>':'<p class="small">For changes to a published release, contact an administrator.</p>';return releaseCard(r)+edit}).join("")||'<div class="empty">Your first song will appear here.</div>';
+ $("myReleases").innerHTML=cards;$("myReleases").querySelectorAll("[data-own-edit]").forEach(b=>b.onclick=()=>editOwnPendingRelease(b.dataset.ownEdit));$("recentReleases").innerHTML=releases.slice(0,4).map(r=>releaseCard(r)).join("")||'<div class="empty">Your first song will appear here.</div>';
  $("statReleases").textContent=releases.length;$("statPending").textContent=releases.filter(r=>r.publication_status==="pending").length;$("statPublished").textContent=releases.filter(r=>r.publication_status==="published").length;
+}
+async function editOwnPendingRelease(id){
+ const row=releases.find(x=>x.id===id);
+ if(!row||row.publication_status!=="pending"){alert("Only your pending releases can be edited here. Ask an administrator to update a published release.");return}
+ const title=prompt("Edit song / release title:",row.title||"");if(title===null)return;
+ if(!title.trim()){alert("Title cannot be empty.");return}
+ const category=prompt("Edit category:",row.category||"Other");if(category===null)return;
+ const {error}=await db.from("music_releases").update({title:title.trim(),category:category.trim()||"Other"}).eq("id",id).eq("artist_id",user.id).eq("publication_status","pending");
+ if(error){alert("Could not update your release: "+error.message);return}
+ alert("Your song details have been updated.");await loadMyReleases();
 }
 function updateMediaPicker(){
  const type=$("releaseType").value,isCollection=type==="ep"||type==="album";
@@ -581,12 +591,12 @@ async function init(){
  $("welcomeSub").textContent=admin?"Manage platform activity according to your assigned permissions.":"Manage your profile, releases and music submissions.";
  $("navigation").innerHTML="";
  addNav("Overview","homePage");
- if(!admin){addNav("Artist profile","profilePage");addNav("Upload music / video","uploadPage");addNav("My releases","releasesPage");addNav("Booking requests","bookingsPage");$("overviewText").textContent="Update your artist profile and submit releases. Public listeners can browse and stream published music without an account."}
+ if(!admin){addNav("Artist profile","profilePage");addNav("Upload music / video","uploadPage");addNav("Your Songs","releasesPage");addNav("Booking requests","bookingsPage");$("overviewText").textContent="Update your artist profile and submit releases. Public listeners can browse and stream published music without an account."}
  else{
  $("overviewText").textContent="Your available tools are controlled by your Supabase administrator permissions.";
  if(can("review_releases")||can("verify_payments"))addNav("Release review","reviewPage");
  if(can("review_releases"))addNav("Trending & Promotion","featuresPage");
- if(can("review_releases"))addNav("Manage releases","manageReleasesPage");
+ if(can("review_releases"))addNav("Your Songs","manageReleasesPage");
  if(isMaster()||can("manage_artists"))addNav("Artists","artistsPage");
  if(isMaster()||can("manage_users"))addNav("Users","usersPage");
  if(isMaster()) {addNav("Admin accounts","adminsPage");addNav("Platform settings","settingsPage")}
