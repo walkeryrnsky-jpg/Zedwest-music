@@ -72,7 +72,7 @@ label{display:block;font-size:13px;color:#cbd5e2;margin:8px 0 5px}input,textarea
 </section>
 <section id="bookingsPage" class="tabpage"><div class="panel"><div class="section-title"><h2>Booking requests</h2><button class="btn ghost" id="refreshBookings">Refresh</button></div><p class="small">Requests from visitors who want to book you for an event.</p><div id="bookingRequests" class="empty">Loading booking requests…</div></div></section>
 <section id="releasesPage" class="tabpage"><div class="panel"><div class="section-title"><h2>Your Songs</h2><button class="btn ghost" id="refreshReleases">Refresh</button></div><div id="myReleases" class="empty">Loading…</div></div></section>
-<section id="reviewPage" class="tabpage"><div class="panel"><div class="section-title"><h2>Release review queue</h2><button class="btn ghost" id="refreshQueue">Refresh</button></div><p class="small">Review and publish actions are enforced by Supabase permissions. Releases cannot be published until payment is verified.</p><div id="reviewQueue" class="empty">Loading review queue…</div></div></section>
+<section id="adminUploadPage" class="tabpage"><div class="panel"><h2>Admin upload — Free</h2><p class="small">Administrators can upload music and videos without payment references, screenshots or upload fees. Admin uploads are marked payment-verified and published immediately.</p><form id="adminUploadForm"><label>Artist</label><select id="adminUploadArtist" required><option value="">Choose the artist</option></select><label>Release title</label><input id="adminReleaseTitle" required maxlength="160" placeholder="Enter song or project title"><div class="grid"><div><label>Release type</label><select id="adminReleaseType"><option value="single_audio">Single audio</option><option value="music_video">Music video</option><option value="ep">EP</option><option value="album">Album</option></select></div><div><label>Category</label><select id="adminCategory"><option>Afrobeats</option><option>Hip-Hop</option><option>Gospel</option><option>Amapiano</option><option>R&amp;B</option><option>Dancehall</option><option>Reggae</option><option>Traditional / Folk</option><option>Pop</option><option>Other</option></select></div><div><label>Subgenre</label><input id="adminSubgenre" placeholder="Optional subgenre"></div><div><label>Country</label><input id="adminCountry" value="Zambia"></div><div><label>Province</label><input id="adminProvince" placeholder="Province"></div><div><label>District</label><input id="adminDistrict" placeholder="District"></div><div><label>Town / city</label><input id="adminTown" placeholder="Town or city"></div></div><label>Audio or video files</label><input id="adminMediaFile" type="file" accept="audio/*,video/*" multiple required><div class="filehint" id="adminMediaHint">Single audio or video: one file. EP or album: 2–30 audio files. Maximum 100 MB per file and 500 MB total.</div><label>Cover artwork (optional)</label><input id="adminCoverFile" type="file" accept="image/jpeg,image/png,image/webp"><div class="filehint">JPG, PNG or WebP, up to 10 MB.</div><div class="actions"><button class="btn" id="adminSubmitRelease" type="submit">Upload free</button></div><div id="adminUploadStatus" class="small"></div></form></div></section><section id="reviewPage" class="tabpage"><div class="panel"><div class="section-title"><h2>Release review queue</h2><button class="btn ghost" id="refreshQueue">Refresh</button></div><p class="small">Review and publish actions are enforced by Supabase permissions. Releases cannot be published until payment is verified.</p><div id="reviewQueue" class="empty">Loading review queue…</div></div></section>
 <section id="featuresPage" class="tabpage"><div class="panel"><div class="section-title"><h2>Trending & Promotion Manager</h2><button class="btn ghost" id="refreshFeatures">Refresh</button></div><p class="small">Approve artist requests, choose songs for promotion or charts, and exclude songs from automatic rankings. Removing a feature never deletes the release.</p><div id="featureRequests" class="empty">Loading requests…</div><h2 style="margin-top:22px">Manual selections & exclusions</h2><label>Song / release</label><select id="featureReleaseSelect"><option value="">Choose a published song</option></select><div class="grid"><div><label>Section</label><select id="featureTypeSelect"><option value="promotion">On Promotion</option><option value="trending_week">Trending This Week</option><option value="trending_month">Trending This Month</option><option value="ranking_today">Trending Today ranking</option><option value="ranking_week">Automatic weekly ranking</option><option value="ranking_month">Automatic monthly ranking</option></select></div><div><label>Action</label><select id="featureActionSelect"><option value="include">Feature / include song</option><option value="exclude">Remove from automatic chart</option></select></div></div><div class="actions"><button class="btn" id="saveFeatureControl">Save selection</button></div><div id="featureControlsList" class="empty">Loading selections…</div></div></section>
 <section id="manageReleasesPage" class="tabpage"><div class="panel"><div class="section-title"><h2>Your Songs</h2><button class="btn ghost" id="refreshManageReleases">Refresh</button></div><p class="small">All uploaded songs, EPs, albums and videos appear here from newest to oldest. Use Edit details to update a release without changing its upload date. Deleting a release also removes its linked media files.</p><div id="manageReleasesList" class="empty">Loading releases…</div></div></section>
 <section id="artistsPage" class="tabpage"><div class="panel"><h2>Artist directory</h2><div id="artistsList" class="empty">Loading artists…</div></div></section>
@@ -370,6 +370,48 @@ async function submitRelease(ev){
   status("uploadStatus","Upload failed: "+(e.message||String(e)),"error");
  }finally{btn.disabled=false;btn.textContent="Upload and submit for review"}
 }
+async function loadAdminUploadArtists(){
+ const select=$("adminUploadArtist");if(!select)return;
+ const {data,error}=await db.from("artist_profiles").select("id,stage_name").order("stage_name").limit(500);
+ if(error){select.innerHTML='<option value="">Could not load artists</option>';status("adminUploadStatus","Could not load artist list: "+error.message,"error");return}
+ select.innerHTML='<option value="">Choose the artist</option>'+(data||[]).map(a=>'<option value="'+esc(a.id)+'">'+esc(a.stage_name||"Unnamed artist")+'</option>').join("");
+}
+$("adminReleaseType").addEventListener("change",()=>{
+ const type=$("adminReleaseType").value,isCollection=type==="ep"||type==="album",input=$("adminMediaFile");
+ input.multiple=isCollection;input.value="";input.accept=isCollection?"audio/*":type==="music_video"?"video/*":"audio/*";
+ $("adminMediaHint").textContent=isCollection?"Select 2–30 audio files for this "+(type==="ep"?"EP":"album")+".":"Select exactly one "+(type==="music_video"?"video":"audio")+" file.";
+});
+async function submitAdminRelease(ev){
+ ev.preventDefault();const btn=$("adminSubmitRelease");btn.disabled=true;btn.textContent="Uploading…";
+ const paths=[];let createdId=null;
+ try{
+  const artistId=$("adminUploadArtist").value,title=$("adminReleaseTitle").value.trim(),type=$("adminReleaseType").value;
+  const files=Array.from($("adminMediaFile").files||[]),cover=$("adminCoverFile").files[0],collection=type==="ep"||type==="album";
+  if(!artistId)throw Error("Choose the artist for this release.");
+  if(!title)throw Error("Enter a release title.");
+  if(!files.length)throw Error("Choose the media file(s).");
+  if(collection&&(files.length<2||files.length>30))throw Error("For an EP or album, select 2–30 audio files.");
+  if(!collection&&files.length!==1)throw Error("Select exactly one file for a single audio or music video.");
+  if(files.some(f=>f.size>MAX_MEDIA))throw Error("Each media file must be 100 MB or smaller.");
+  if(files.reduce((n,f)=>n+f.size,0)>500*1024*1024)throw Error("Combined upload must be 500 MB or smaller.");
+  if(collection&&files.some(f=>!f.type.startsWith("audio/")))throw Error("EPs and albums can contain audio files only.");
+  if(type==="single_audio"&&!files[0].type.startsWith("audio/"))throw Error("Choose an audio file for Single audio.");
+  if(type==="music_video"&&!files[0].type.startsWith("video/"))throw Error("Choose a video file for Music video.");
+  if(cover&&cover.size>MAX_IMAGE)throw Error("Cover artwork must be 10 MB or smaller.");
+  const trackPaths=[];
+  for(let i=0;i<files.length;i++){btn.textContent="Uploading file "+(i+1)+" of "+files.length+"…";const p=await uploadPublicFile(files[i]);paths.push(p);trackPaths.push(p);}
+  let coverPath=null;if(cover){coverPath=await uploadPublicFile(cover);paths.push(coverPath);}
+  const row={artist_id:artistId,title,release_type:type,category:$("adminCategory").value,subgenre:$("adminSubgenre").value.trim()||null,country:$("adminCountry").value.trim()||null,province:$("adminProvince").value.trim()||null,district:$("adminDistrict").value.trim()||null,town_city:$("adminTown").value.trim()||null,town:$("adminTown").value.trim()||null,media_path:trackPaths[0],cover_image_path:coverPath,payment_proof_path:null,publication_status:"published",view_count:0,download_count:0,upload_fee_kwacha:0,payment_reference:null,payment_status:"verified"};
+  const {data,error}=await db.from("music_releases").insert(row).select("id").single();if(error)throw error;createdId=data.id;
+  if(collection){const tracks=files.map((f,i)=>({release_id:createdId,track_number:i+1,title:f.name.slice(0,f.name.lastIndexOf("."))||f.name,media_path:trackPaths[i]}));const {error:te}=await db.from("music_release_tracks").insert(tracks);if(te)throw Error("Release created but its track list failed: "+te.message);}
+  status("adminUploadStatus","Admin upload published successfully — no payment required.","ok");
+  $("adminUploadForm").reset();await loadAdminOverview();await loadManageReleases();
+ }catch(e){
+  if(createdId)await db.from("music_releases").delete().eq("id",createdId);
+  if(paths.length)await db.storage.from(BUCKET).remove(paths);
+  status("adminUploadStatus","Admin upload failed: "+(e.message||String(e)),"error");
+ }finally{btn.disabled=false;btn.textContent="Upload free";}
+}
 async function loadReviewQueue(){
  const box=$("reviewQueue");box.className="empty";box.textContent="Loading review queue…";
  if(!can("review_releases")&&!can("verify_payments")){box.textContent="Your account does not have payment-verification or release-review permission.";return}
@@ -622,14 +664,14 @@ async function init(){
  $("overviewText").textContent="Your available tools are controlled by your Supabase administrator permissions.";
  if(can("review_releases")||can("verify_payments"))addNav("Release review","reviewPage");
  if(can("review_releases"))addNav("Trending & Promotion","featuresPage");
- if(can("review_releases"))addNav("Your Songs","manageReleasesPage");
+ if(can("review_releases")){addNav("Admin upload (free)","adminUploadPage");addNav("Your Songs","manageReleasesPage");}
  if(isMaster()||can("manage_artists"))addNav("Artists","artistsPage");
  if(isMaster()||can("manage_users"))addNav("Users","usersPage");
  if(isMaster()) {addNav("Admin accounts","adminsPage");addNav("Platform settings","settingsPage")}
  }
  $("loading").classList.add("hidden");$("workspace").classList.remove("hidden");
  if(!admin){showPage("profilePage");await loadProfile();await loadMyReleases();await loadBookingRequests()}
- else{await loadAdminOverview();if(can("review_releases")||can("verify_payments"))await loadReviewQueue();if(can("review_releases"))await loadManageReleases();if(can("review_releases"))await loadFeatureManager();if(isMaster()||can("manage_artists"))await loadArtists();if(isMaster()){
+ else{await loadAdminOverview();if(can("review_releases"))await loadAdminUploadArtists();if(can("review_releases")||can("verify_payments"))await loadReviewQueue();if(can("review_releases"))await loadManageReleases();if(can("review_releases"))await loadFeatureManager();if(isMaster()||can("manage_artists"))await loadArtists();if(isMaster()){
  await loadAdminMembers();
  await loadPlatformSettings();
  }
