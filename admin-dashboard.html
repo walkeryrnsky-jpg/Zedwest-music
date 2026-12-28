@@ -347,6 +347,7 @@ logoutButton.addEventListener("click",async()=>{
 
 function hasAdminPermission(permission){
   return window.currentAdmin?.role === "master_admin" ||
+    window.currentAdmin?.permissions?.all === true ||
     window.currentAdmin?.permissions?.[permission] === true;
 }
 
