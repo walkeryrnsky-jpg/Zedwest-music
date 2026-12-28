@@ -400,6 +400,7 @@ $("saveProfile").onclick=saveProfile;function updateMediaPicker(){
  $("mediaFile").multiple=isCollection;
  $("mediaFile").accept=isVideo?"video/*":"audio/*";
  $("mediaFile").required=true;
+ $("uploadFee").value=type==="ep"?"100":type==="album"?"150":type==="music_video"?"60":"30";
  $("mediaFileLabel").textContent=isCollection?"EP / Album audio tracks":"Audio or video file";
  $("mediaFileHint").textContent=isCollection?"Select 2–30 audio tracks together. Each file can be up to 100 MB; total release size up to 500 MB. The files will be saved as an ordered track list.":isVideo?"Choose one video file, up to 100 MB.":"Choose one audio file, up to 100 MB.";
 }
