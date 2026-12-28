@@ -439,25 +439,35 @@ async function loadManageReleases(){
  if(error){box.textContent="Could not load releases: "+error.message;return}
  const rows=data||[];
  box.className="";
- box.innerHTML=rows.map(r=>'<article class="item"><div class="item-head"><strong>'+esc(r.title||"Untitled release")+'</strong><span class="tag">'+esc(r.publication_status||"pending")+'</span></div><p class="small">'+esc(r.release_type||"release")+' · '+esc(r.category||"")+' · Payment: '+esc(r.payment_status||"pending")+'</p><p class="small">Views: '+esc(r.view_count??0)+' · Downloads: '+esc(r.download_count??0)+' · '+esc(formatUploadAge(r.created_at))+'</p><div class="actions"><button class="btn" data-manage-edit="'+esc(r.id)+'">Edit details</button><button class="btn danger" data-manage-delete="'+esc(r.id)+'">Delete release</button></div></article>').join("")||'<div class="empty">No releases have been uploaded yet.</div>';
+ box.innerHTML=rows.map(r=>{const art=r.cover_image_path?db.storage.from(BUCKET).getPublicUrl(r.cover_image_path).data.publicUrl:"";return '<article class="item"><div style="display:flex;gap:14px;align-items:center;margin-bottom:12px">'+(art?'<img src="'+esc(art)+'" alt="Artwork for '+esc(r.title||"release")+'" style="width:76px;height:76px;object-fit:cover;border-radius:12px;background:#20283a">':'<div style="width:76px;height:76px;border-radius:12px;background:#20283a;display:grid;place-items:center;color:#aab4c5">No artwork</div>')+'<div style="min-width:0;flex:1"><div class="item-head"><strong>'+esc(r.title||"Untitled release")+'</strong><span class="tag">'+esc(r.publication_status||"pending")+'</span></div><p class="small">'+esc(r.release_type||"release")+' · '+esc(r.category||"")+'</p></div></div><p class="small">Payment: '+esc(r.payment_status||"pending")+' · Views: '+esc(r.view_count??0)+' · Downloads: '+esc(r.download_count??0)+' · '+esc(formatUploadAge(r.created_at))+'</p><div class="actions"><button class="btn" data-manage-edit="'+esc(r.id)+'">Edit details & artwork</button><button class="btn danger" data-manage-delete="'+esc(r.id)+'">Delete release</button></div></article>'}).join("")||'<div class="empty">No releases have been uploaded yet.</div>';
  box.querySelectorAll("[data-manage-edit]").forEach(b=>b.onclick=()=>editManagedRelease(b.dataset.manageEdit));
  box.querySelectorAll("[data-manage-delete]").forEach(b=>b.onclick=()=>deleteManagedRelease(b.dataset.manageDelete));
 }
 async function editManagedRelease(id){
  if(!can("review_releases")){alert("You do not have permission to edit releases.");return}
- const {data:r,error:readError}=await db.from("music_releases").select("title,category,release_type").eq("id",id).single();
+ const {data:r,error:readError}=await db.from("music_releases").select("title,category,release_type,cover_image_path").eq("id",id).single();
  if(readError){alert("Could not open release details: "+readError.message);return}
- const title=prompt("Edit release title:",r.title||"");
- if(title===null)return;
+ const title=prompt("Edit release title:",r.title||"");if(title===null)return;
  if(!title.trim()){alert("Release title cannot be empty.");return}
- const category=prompt("Edit music category:",r.category||"Other");
- if(category===null)return;
- const type=prompt("Release type (single_audio, ep, album, music_video):",r.release_type||"single_audio");
- if(type===null)return;
+ const category=prompt("Edit music category:",r.category||"Other");if(category===null)return;
+ const type=prompt("Release type (single_audio, ep, album, music_video):",r.release_type||"single_audio");if(type===null)return;
  if(!["single_audio","ep","album","music_video"].includes(type.trim())){alert("Choose single_audio, ep, album or music_video.");return}
- const {error}=await db.from("music_releases").update({title:title.trim(),category:category.trim()||"Other",release_type:type.trim()}).eq("id",id);
- if(error){alert("Could not save release changes: "+error.message);return}
- alert("Release details updated successfully.");
+ const replaceArtwork=confirm("Do you want to replace this release's artwork? Choose Cancel to keep the current artwork.");
+ let newArtworkPath=null;
+ if(replaceArtwork){
+  const picker=document.createElement("input");picker.type="file";picker.accept="image/jpeg,image/png,image/webp";
+  const file=await new Promise(resolve=>{picker.onchange=()=>resolve(picker.files?.[0]||null);picker.click()});
+  if(!file)return;
+  if(file.size>MAX_IMAGE){alert("Artwork must be 10 MB or smaller.");return}
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){alert("Choose a JPG, PNG or WebP artwork image.");return}
+  try{newArtworkPath=await uploadPublicFile(file)}catch(e){alert("Artwork upload failed: "+(e.message||String(e)));return}
+ }
+ const changes={title:title.trim(),category:category.trim()||"Other",release_type:type.trim()};
+ if(newArtworkPath)changes.cover_image_path=newArtworkPath;
+ const {error}=await db.from("music_releases").update(changes).eq("id",id);
+ if(error){if(newArtworkPath)await db.storage.from(BUCKET).remove([newArtworkPath]);alert("Could not save release changes: "+error.message);return}
+ if(newArtworkPath&&r.cover_image_path){const {error:removeError}=await db.storage.from(BUCKET).remove([r.cover_image_path]);if(removeError)console.warn("Old artwork cleanup failed:",removeError.message)}
+ alert("Release details and artwork updated successfully.");
  await loadManageReleases();
 }
 async function deleteManagedRelease(id){
