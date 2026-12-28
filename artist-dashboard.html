@@ -48,7 +48,7 @@ label{display:block;font-size:13px;color:#cbd5e2;margin:8px 0 5px}input,textarea
 <form id="uploadForm">
 <label>Release title</label><input id="releaseTitle" required maxlength="160" placeholder="Enter the song or project title">
 <div class="grid"><div><label>Release type</label><select id="releaseType"><option value="single_audio">Single audio</option><option value="music_video">Music video</option><option value="ep">EP</option><option value="album">Album</option></select></div><div><label>Category</label><select id="category"><option>Afrobeats</option><option>Hip-Hop</option><option>Gospel</option><option>Amapiano</option><option>R&amp;B</option><option>Dancehall</option><option>Reggae</option><option>Traditional / Folk</option><option>Pop</option><option>Other</option></select></div><div><label>Subgenre</label><input id="subgenre" placeholder="Optional subgenre"></div><div><label>Country</label><input id="releaseCountry" value="Zambia"></div><div><label>Province</label><input id="releaseProvince" placeholder="Province"></div><div><label>District</label><input id="releaseDistrict" placeholder="District"></div><div><label>Town / city</label><input id="releaseTown" placeholder="Town or city"></div></div>
-<label id="mediaFileLabel">Audio or video file</label><input id="mediaFile" type="file" accept="audio/*,video/*" required><div class="filehint" id="mediaFileHint">Single: choose one audio file. Music video: choose one video file. EP or Album: choose 2–30 audio tracks together. Each track can be up to 100 MB.</div>
+<label id="mediaFileLabel">Audio or video file</label><input id="mediaFile" type="file" accept="audio/*" multiple required><div class="filehint" id="mediaFileHint">Single: choose one audio file. Music video: choose one video file. EP or Album: choose 2–30 audio tracks together. Each track can be up to 100 MB.</div>
 <label>Cover artwork (optional)</label><input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp"><div class="filehint">JPG, PNG or WebP, up to 10 MB.</div>
 <label>Payment transaction reference (required)</label><input id="paymentReference" maxlength="120" required placeholder="Enter the transaction / payment reference">
   <label>Payment screenshot (required)</label>
@@ -405,6 +405,14 @@ $("saveProfile").onclick=saveProfile;function updateMediaPicker(){
  $("mediaFileHint").textContent=isCollection?"Select 2–30 audio tracks together. Each file can be up to 100 MB; total release size up to 500 MB. The files will be saved as an ordered track list.":isVideo?"Choose one video file, up to 100 MB.":"Choose one audio file, up to 100 MB.";
 }
 $("releaseType").addEventListener("change",updateMediaPicker);
+$("mediaFile").addEventListener("change",()=>{
+ const type=$("releaseType").value;
+ const files=Array.from($("mediaFile").files||[]);
+ const isCollection=type==="ep"||type==="album";
+ $("mediaFileHint").textContent=isCollection
+  ? (files.length?files.length+" track(s) selected. Select more if needed; EP/Album requires 2–30 audio tracks.":"Select 2–30 audio tracks together in your file picker.")
+  : (files.length?files.length+" file(s) selected. A single release accepts one file.":"Choose one audio or video file.");
+});
 updateMediaPicker();
 $("uploadForm").addEventListener("submit",submitRelease);
 $("refreshBookings").onclick=loadBookingRequests;$("refreshReleases").onclick=loadMyReleases;$("refreshHome").onclick=loadMyReleases;$("refreshQueue").onclick=loadReviewQueue;
