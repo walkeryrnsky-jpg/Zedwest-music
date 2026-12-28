@@ -68,7 +68,6 @@ input{width:100%;padding:13px;margin:7px 0 14px;background:#111;color:white;bord
 <div class="card">
 <h2>Artists & Users</h2>
 <p>Manage musicians and registered platform users.</p>
-<div class="small">User
 <div id="artistUserManager">
   <div class="grid">
     <button type="button" id="loadArtistsButton">Load Artists</button>
@@ -78,20 +77,22 @@ input{width:100%;padding:13px;margin:7px 0 14px;background:#111;color:white;bord
   <div id="artistUserMessage" class="status">Choose a list to load.</div>
   <div id="artistUserResults"></div>
 </div>
+</div>
+
 <div class="card">
 <h2>Music Performance</h2>
 <p>Recorded views and successful download counts for every published release.</p>
 <div id="downloadAnalyticsSummary" class="status">Loading music statistics…</div>
 <div id="downloadAnalyticsList"></div>
 </div>
-</div>
 
 <div class="card" id="releaseManagementCard">
 <h2>Manage Music Releases</h2>
-<p>Edit published or pending release details, or permanently delete a release. Deleting also removes its track records.</p>
-<div id="releaseManagementMessage" class="status">Administrator permission required.</div>
+<p>All administrators with release-review access can edit song details and delete unwanted releases.</p>
+<div id="releaseManagementMessage" class="status">Checking administrator permissions…</div>
 <div id="releaseManagementList"></div>
 </div>
+
 <div id="masterPanel" class="card hidden"><div class="dash-item" id="promotionManager">
 <h3>Homepage Promotions</h3>
 <p>Choose up to 6 owner picks. Automatically rising songs fill the remaining spaces. You can also exclude a song from automatic promotion.</p>
@@ -346,9 +347,10 @@ logoutButton.addEventListener("click",async()=>{
 });
 
 function hasAdminPermission(permission){
-  return window.currentAdmin?.role === "master_admin" ||
-    window.currentAdmin?.permissions?.all === true ||
-    window.currentAdmin?.permissions?.[permission] === true;
+  const admin=window.currentAdmin;
+  return admin?.role === "master_admin" ||
+    admin?.permissions?.all === true ||
+    admin?.permissions?.[permission] === true;
 }
 
 function escapeAdminHTML(value){
