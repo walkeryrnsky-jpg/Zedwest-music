@@ -409,12 +409,22 @@
     }finally{if(button)button.disabled=false;}
   }
 
+  function formatUploadAge(value){
+    if(!value)return 'Upload date unavailable';
+    const uploaded=new Date(value);
+    if(Number.isNaN(uploaded.getTime()))return 'Upload date unavailable';
+    const seconds=Math.max(0,Math.floor((Date.now()-uploaded.getTime())/1000));
+    if(seconds<60)return 'Uploaded just now';
+    const units=[['year',31536000],['month',2592000],['week',604800],['day',86400],['hour',3600],['minute',60]];
+    for(const [name,size] of units){const count=Math.floor(seconds/size);if(count>=1)return 'Uploaded '+count+' '+name+(count===1?'':'s')+' ago';}
+    return 'Uploaded just now';
+  }
   function releaseCard(item){
     const isVideo=item.release_type==='music_video';
     const artist=item.artistName||'Independent artist';
     const genre=[item.category,item.subgenre].filter(Boolean).join(' · ');
     const coverStyle=item.cover_url?` style="background-image:linear-gradient(#0002,#0005),url('${escapeHTML(item.cover_url)}');background-size:cover;background-position:center"`:'';
-    return `<article class="music-card searchable release-open" tabindex="0" role="button" aria-label="Open ${escapeHTML(item.title)}" onclick="openRelease('${item.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRelease('${item.id}')}" data-release-id="${item.id}"><div class="cover ${isVideo?'video':''}"${coverStyle}><span class="tag">${isVideo?'VIDEO':'AUDIO'}</span>${item.cover_url?'':(isVideo?'▶':'♫')}</div><div class="card-body"><h3>${escapeHTML(item.title)}</h3><div class="sub">${escapeHTML(artist)}${genre?' · '+escapeHTML(genre):''}</div><div class="stats"><span>◉ <strong id="views-${item.id}">${Number(item.view_count||0).toLocaleString()}</strong> views</span><span>↓ <strong id="downloads-${item.id}">${Number(item.download_count||0).toLocaleString()}</strong> downloads</span><span>♥ <strong id="likes-${item.id}">${engagementFor(item.id).likes.toLocaleString()}</strong></span><span>💬 <strong id="comments-${item.id}">${engagementFor(item.id).comments.toLocaleString()}</strong></span></div><div class="card-actions"><button type="button" onclick="event.stopPropagation();openRelease('${item.id}')">${isVideo?'▶ Watch':'▶ Listen'}</button><button type="button" onclick="event.stopPropagation();downloadRelease('${item.id}')">↓ Download</button><button type="button" onclick="event.stopPropagation();shareRelease('${item.id}')">Share</button></div></div></article>`;
+    return `<article class="music-card searchable release-open" tabindex="0" role="button" aria-label="Open ${escapeHTML(item.title)}" onclick="openRelease('${item.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRelease('${item.id}')}" data-release-id="${item.id}"><div class="cover ${isVideo?'video':''}"${coverStyle}><span class="tag">${isVideo?'VIDEO':'AUDIO'}</span>${item.cover_url?'':(isVideo?'▶':'♫')}</div><div class="card-body"><h3>${escapeHTML(item.title)}</h3><div class="sub">${escapeHTML(artist)}${genre?' · '+escapeHTML(genre):''}</div><div class="upload-date">${formatUploadAge(item.created_at)}</div><div class="stats"><span>◉ <strong id="views-${item.id}">${Number(item.view_count||0).toLocaleString()}</strong> views</span><span>↓ <strong id="downloads-${item.id}">${Number(item.download_count||0).toLocaleString()}</strong> downloads</span><span>♥ <strong id="likes-${item.id}">${engagementFor(item.id).likes.toLocaleString()}</strong></span><span>💬 <strong id="comments-${item.id}">${engagementFor(item.id).comments.toLocaleString()}</strong></span></div><div class="card-actions"><button type="button" onclick="event.stopPropagation();openRelease('${item.id}')">${isVideo?'▶ Watch':'▶ Listen'}</button><button type="button" onclick="event.stopPropagation();downloadRelease('${item.id}')">↓ Download</button><button type="button" onclick="event.stopPropagation();shareRelease('${item.id}')">Share</button></div></div></article>`;
   }
   function renderRankedMusic(rows, containerId, emptyText){
     const target=document.getElementById(containerId);
