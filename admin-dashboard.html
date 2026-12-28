@@ -86,6 +86,12 @@ input{width:100%;padding:13px;margin:7px 0 14px;background:#111;color:white;bord
 </div>
 </div>
 
+<div class="card" id="releaseManagementCard">
+<h2>Manage Music Releases</h2>
+<p>Edit published or pending release details, or permanently delete a release. Deleting also removes its track records.</p>
+<div id="releaseManagementMessage" class="status">Administrator permission required.</div>
+<div id="releaseManagementList"></div>
+</div>
 <div id="masterPanel" class="card hidden"><div class="dash-item" id="promotionManager">
 <h3>Homepage Promotions</h3>
 <p>Choose up to 6 owner picks. Automatically rising songs fill the remaining spaces. You can also exclude a song from automatic promotion.</p>
@@ -180,6 +186,64 @@ async function loadDownloadAnalytics(){
   summary.textContent="Published releases: "+rows.length+" · Total views: "+totalViews.toLocaleString()+" · Total downloads: "+totalDownloads.toLocaleString();
   list.innerHTML=rows.length?rows.map(item=>'<div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #333"><span>'+escapeAdminHTML(item.title)+'<small style="display:block;color:#aaa">'+escapeAdminHTML(String(item.release_type||"").replaceAll("_"," "))+'</small></span><span>◉ '+Number(item.view_count||0).toLocaleString()+' views</span><strong>↓ '+Number(item.download_count||0).toLocaleString()+' downloads</strong></div>').join(""):'<p class="small">No published releases yet.</p>';
 }
+async function loadReleaseManagement(){
+ const message=document.getElementById("releaseManagementMessage");
+ const list=document.getElementById("releaseManagementList");
+ if(!hasAdminPermission("review_releases")){
+  message.textContent="Your administrator account does not have release-management permission.";
+  list.innerHTML="";
+  return;
+ }
+ message.textContent="Loading releases…";
+ const {data:rows,error}=await client.from("music_releases")
+  .select("id,title,release_type,category,publication_status,view_count,download_count")
+  .order("created_at",{ascending:false}).limit(300);
+ if(error){message.textContent="Could not load releases: "+error.message;return;}
+ list.innerHTML=(rows||[]).map(r=>'<article style="padding:14px 0;border-bottom:1px solid #333;display:grid;gap:8px">'+
+  '<strong>'+escapeAdminHTML(r.title)+'</strong>'+
+  '<label>Release title<input data-edit-title="'+r.id+'" maxlength="160" value="'+escapeAdminHTML(r.title)+'"></label>'+
+  '<label>Category<input data-edit-category="'+r.id+'" maxlength="80" value="'+escapeAdminHTML(r.category||'Other')+'"></label>'+
+  '<label>Release type<select data-edit-type="'+r.id+'">'+
+   ['single_audio','ep','album','music_video'].map(t=>'<option value="'+t+'" '+(r.release_type===t?'selected':'')+'>'+t.replaceAll('_',' ')+'</option>').join('')+
+  '</select></label>'+
+  '<p class="small">Status: '+escapeAdminHTML(r.publication_status)+' · '+Number(r.view_count||0).toLocaleString()+' views · '+Number(r.download_count||0).toLocaleString()+' downloads</p>'+
+  '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-save-release="'+r.id+'">Save changes</button><button type="button" data-delete-release="'+r.id+'" style="background:#8b2525;color:white">Delete release</button></div></article>').join("")||'<p class="small">No releases found.</p>';
+ message.textContent=(rows||[]).length+" releases loaded.";
+ list.querySelectorAll("[data-save-release]").forEach(button=>button.addEventListener("click",()=>saveManagedRelease(button.dataset.saveRelease)));
+ list.querySelectorAll("[data-delete-release]").forEach(button=>button.addEventListener("click",()=>deleteManagedRelease(button.dataset.deleteRelease)));
+}
+async function saveManagedRelease(id){
+ if(!hasAdminPermission("review_releases"))return;
+ const title=document.querySelector('[data-edit-title="'+id+'"]').value.trim();
+ const category=document.querySelector('[data-edit-category="'+id+'"]').value.trim();
+ const release_type=document.querySelector('[data-edit-type="'+id+'"]').value;
+ if(!title||!category){alert("Title and category are required.");return;}
+ const {error}=await client.from("music_releases").update({title,category,release_type}).eq("id",id);
+ if(error){alert("Could not save release: "+error.message);return;}
+ document.getElementById("releaseManagementMessage").textContent="Release updated successfully.";
+ await loadReleaseManagement();
+}
+async function deleteManagedRelease(id){
+ if(!hasAdminPermission("review_releases"))return;
+ const {data:release,error:readError}=await client.from("music_releases").select("id,title,media_path,cover_image_path,payment_proof_path").eq("id",id).single();
+ if(readError){alert("Could not load release before deletion: "+readError.message);return;}
+ if(!confirm('Permanently delete "'+release.title+'"? This removes the release and its track list. This cannot be undone.'))return;
+ const {data:tracks,error:trackError}=await client.from("music_release_tracks").select("media_path").eq("release_id",id);
+ if(trackError){alert("Could not check release tracks: "+trackError.message);return;}
+ const mediaPaths=[release.media_path,release.cover_image_path,...(tracks||[]).map(t=>t.media_path)].filter(Boolean);
+ if(mediaPaths.length){
+  const {error:storageError}=await client.storage.from("music-media").remove([...new Set(mediaPaths)]);
+  if(storageError)console.warn("Some media files could not be removed from storage:",storageError.message);
+ }
+ if(release.payment_proof_path){
+  const {error:proofError}=await client.storage.from("payment-proofs").remove([release.payment_proof_path]);
+  if(proofError)console.warn("Payment proof cleanup failed:",proofError.message);
+ }
+ const {error}=await client.from("music_releases").delete().eq("id",id);
+ if(error){alert("Delete failed: "+error.message);return;}
+ document.getElementById("releaseManagementMessage").textContent="Release deleted.";
+ await loadReleaseManagement();
+}
 async function loadPromotionManager(){
   const box=document.getElementById("promotionManagerList");
   if(!box||window.currentAdmin?.role!=="master_admin")return;
@@ -255,6 +319,7 @@ async function checkAdminAccess(){
   adminMessage.textContent = "Administrator access confirmed.";
   window.currentAdmin = membership;
   await loadDownloadAnalytics();
+  await loadReleaseManagement();
   if(membership.role === "master_admin") await loadPromotionManager();
 }
 
