@@ -632,6 +632,19 @@
     const engagement=engagementFor(id);
     content.innerHTML=`<div class="eyebrow">${isVideo?'MUSIC VIDEO':'MUSIC RELEASE'}</div>${cover}<h2>${escapeHTML(item.title)}</h2><p class="sub">${escapeHTML(item.artistName||'Independent artist')} · ${escapeHTML(item.category||'')} ${item.subgenre?'· '+escapeHTML(item.subgenre):''}</p><p id="detailViews">◉ ${initialViews.toLocaleString()} views</p><p id="detailDownloads">↓ ${Number(item.download_count||0).toLocaleString()} downloads</p>${direct?(isVideo?`<video class="detail-media" controls playsinline poster="${escapeHTML(item.cover_url||'')}" src="${escapeHTML(mediaUrl)}"></video>`:`<audio class="detail-media" controls controlsList="nodownload" src="${escapeHTML(mediaUrl)}"></audio>`):'<p class="notice">Media playback is unavailable for this release.</p>'}${direct?`<p><button class="btn outline small" type="button" onclick="downloadRelease('${item.id}')">↓ Download ${isVideo?'video':'song'}</button> <button class="btn outline small" type="button" onclick="shareRelease('${item.id}')">Share release link</button></p>`:`<p><button class="btn outline small" type="button" onclick="shareRelease('${item.id}')">Share release link</button></p>`}<p class="notice">Shareable page link: <a href="${escapeHTML(shareUrl)}" target="_blank" rel="noopener">Open this release link</a></p><div class="engagement"><button id="likeButton-${item.id}" class="${engagement.liked?'liked':''}" type="button" aria-pressed="${engagement.liked}" onclick="toggleReleaseLike('${item.id}')">${engagement.liked?'♥ Liked':'♡ Like'} · <span id="detailLikeCount">${engagement.likes.toLocaleString()}</span></button><span class="sub">💬 <strong id="detailCommentCount">${engagement.comments.toLocaleString()}</strong> comments</span></div><div class="comments-panel"><h3>Comments</h3><div id="commentList-${item.id}"><p class="notice">Loading comments…</p></div><form class="comment-form" onsubmit="event.preventDefault();submitReleaseComment('${item.id}')"><label for="commentInput-${item.id}">Add a comment</label><textarea id="commentInput-${item.id}" maxlength="2000" placeholder="Share your thoughts…" required></textarea><button class="btn small" id="commentSubmit-${item.id}" type="submit">Post comment</button><p class="engagement-message" id="commentMessage-${item.id}" role="status" aria-live="polite"></p><p class="notice">Comments are published immediately.</p></form></div>`;
     modal.classList.add('open');document.body.style.overflow='hidden';
+    if(item.release_type==='ep'||item.release_type==='album'){
+      const trackBox=document.getElementById('releaseTrackList');
+      try{
+        const {data:tracks,error:trackError}=await window.zedwestSupabase.from('music_release_tracks').select('track_number,title,media_path').eq('release_id',id).order('track_number',{ascending:true});
+        if(trackError)throw trackError;
+        if(trackBox)trackBox.innerHTML=(tracks||[]).length?'<h3>Track list ('+tracks.length+')</h3>'+tracks.map(track=>{
+          const url=window.zedwestSupabase.storage.from('music-media').getPublicUrl(track.media_path).data.publicUrl;
+          return '<div class="track-row" style="padding:12px 0;border-bottom:1px solid #333"><strong>'+Number(track.track_number)+'. '+escapeHTML(track.title)+'</strong><audio controls preload="none" style="width:100%;margin-top:8px" src="'+escapeHTML(url)+'"></audio><button class="btn outline small" type="button" onclick="downloadRelease(\''+id+'\','+Number(track.track_number)+')">↓ Download track</button></div>';
+        }).join(''):'<p class="notice">No track list has been added to this release.</p>';
+      }catch(trackError){
+        if(trackBox)trackBox.innerHTML='<p class="notice">Track list unavailable: '+escapeHTML(trackError.message||'Please try again.')+'</p>';
+      }
+    }
     await refreshCurrentUser();
     await loadReleaseComments(id);
     // A view is recorded on opening this release detail page, not on homepage card impressions.
@@ -670,9 +683,16 @@
     if(likeButton){likeButton.classList.toggle('liked',latestEngagement.liked);likeButton.setAttribute('aria-pressed',String(latestEngagement.liked));likeButton.innerHTML=(latestEngagement.liked?'♥ Liked':'♡ Like')+' · <span id="detailLikeCount">'+latestEngagement.likes.toLocaleString()+'</span>';}
     if(commentCount)commentCount.textContent=latestEngagement.comments.toLocaleString();
   }
-  async function downloadRelease(id){
-    const item=releaseCache.find(x=>x.id===id);
-    if(!item||!item.media_path){alert('The download file is not available for this release.');return;}
+  async function downloadRelease(id,trackNumber=null){
+    const baseItem=releaseCache.find(x=>x.id===id);
+    if(!baseItem||!baseItem.media_path){alert('The download file is not available for this release.');return;}
+    let item={...baseItem};
+    if(trackNumber!==null){
+      const {data:track,error:trackError}=await window.zedwestSupabase.from('music_release_tracks').select('title,media_path').eq('release_id',id).eq('track_number',Number(trackNumber)).single();
+      if(trackError||!track){alert('Could not load this track: '+(trackError?.message||'Track not found'));return;}
+      item.title=track.title;
+      item.media_path=track.media_path;
+    }
     const isVideo=item.release_type==='music_video';
     const sourcePath=String(item.media_path).split('?')[0];
     const extension=(sourcePath.split('.').pop()||'').toLowerCase();
