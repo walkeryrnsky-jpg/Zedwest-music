@@ -397,7 +397,7 @@ async function init(){
 $("logout").onclick=async()=>{if(db)await db.auth.signOut();location.replace("index.html")};
 $("saveProfile").onclick=saveProfile;function updateMediaPicker(){
  const type=$("releaseType").value,isCollection=type==="ep"||type==="album",isVideo=type==="music_video";
- $("mediaFile").multiple=isCollection;
+ // Keep native multi-file selection enabled; submission validation enforces one file for singles/videos.
  $("mediaFile").accept=isVideo?"video/*":"audio/*";
  $("mediaFile").required=true;
  $("uploadFee").value=type==="ep"?"100":type==="album"?"150":type==="music_video"?"60":"30";
