@@ -88,7 +88,7 @@ export async function onRequest({ request, params }) {
     const imagePath = image.split("?")[0].toLowerCase();
     const imageType = isPermanentRelease ? "image/png" : imagePath.endsWith(".png") ? "image/png" : imagePath.endsWith(".webp") ? "image/webp" : "image/jpeg";
     const shareUrl = new URL(request.url).href;
-    const destination = SITE_URL + "/?release=" + encodeURIComponent(release.id);
+    const destination = SITE_URL + "/?release-slug=" + encodeURIComponent(slugify(title + " " + artist));
     // Always serve Open Graph metadata to every visitor and social crawler.
     // Normal browsers are redirected by the small script in the page body.
 
@@ -101,7 +101,7 @@ export async function onRequest({ request, params }) {
 <meta name="description" content="${esc(description)}">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="${esc(shareUrl)}">
-<meta property="og:type" content="music.song">
+<meta property="og:type" content="${release.release_type === "music_video" ? "video.other" : "music.song"}">
 <meta property="og:site_name" content="${SITE_NAME}">
 <meta property="og:title" content="${esc(pageTitle)}">
 <meta property="og:description" content="${esc(description)}">
