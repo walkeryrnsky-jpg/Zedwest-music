@@ -26,7 +26,7 @@ function storageUrl(value) {
 export async function onRequest({ request, params }) {
   const requested = String(params.id || "");
   const isUuid = /^[0-9a-f-]{36}$/i.test(requested);
-  const slugify = value => String(value || "").normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 110);
+  const slugify = value => String(value || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 110);
 
   const headers = {
     apikey: SUPABASE_KEY,
@@ -88,7 +88,7 @@ export async function onRequest({ request, params }) {
     const imagePath = image.split("?")[0].toLowerCase();
     const imageType = isPermanentRelease ? "image/png" : imagePath.endsWith(".png") ? "image/png" : imagePath.endsWith(".webp") ? "image/webp" : "image/jpeg";
     const shareUrl = new URL(request.url).href;
-    const destination = SITE_URL + "/?release=" + encodeURIComponent(id);
+    const destination = SITE_URL + "/?release=" + encodeURIComponent(release.id);
     // Always serve Open Graph metadata to every visitor and social crawler.
     // Normal browsers are redirected by the small script in the page body.
 
@@ -135,6 +135,7 @@ export async function onRequest({ request, params }) {
       }
     });
   } catch (error) {
+    console.error("ZEDWEST_SHARE_PREVIEW_ERROR", { requested, message: error?.message || String(error) });
     return new Response("Sharing preview is temporarily unavailable.", {
       status: 503,
       headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }
