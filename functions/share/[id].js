@@ -74,7 +74,7 @@ export async function onRequest({ request, params }) {
     }
 
     // Correct the metadata for this release whose database title contains the audio filename.
-    const isPermanentRelease = id.toLowerCase() === "9c45a6a8-0358-473c-bf47-153c7007f6da";
+    const isPermanentRelease = requested.toLowerCase() === "9c45a6a8-0358-473c-bf47-153c7007f6da";
     const title = isPermanentRelease ? "PERMANENT" : String(release.title || "Untitled release");
     if (isPermanentRelease) artist = "Edward ZM";
     const pageTitle = title + " by " + artist + " | " + SITE_NAME;
