@@ -226,23 +226,38 @@ async function saveManagedRelease(id){
 }
 async function deleteManagedRelease(id){
  if(!hasAdminPermission("review_releases"))return;
- const {data:release,error:readError}=await client.from("music_releases").select("id,title,media_path,cover_image_path,payment_proof_path").eq("id",id).single();
- if(readError){alert("Could not load release before deletion: "+readError.message);return;}
- if(!confirm('Permanently delete "'+release.title+'"? This removes the release and its track list. This cannot be undone.'))return;
- const {data:tracks,error:trackError}=await client.from("music_release_tracks").select("media_path").eq("release_id",id);
- if(trackError){alert("Could not check release tracks: "+trackError.message);return;}
+ const message=document.getElementById("releaseManagementMessage");
+ const {data:release,error:readError}=await client.from("music_releases")
+  .select("id,title,media_path,cover_image_path,payment_proof_path")
+  .eq("id",id).single();
+ if(readError||!release){alert("Could not load release before deletion: "+(readError?.message||"Release not found."));return;}
+ if(!confirm('Permanently delete "'+release.title+'" from ZEDWESTMUSIC? This removes the release, its EP/album tracks, and related engagement records. This cannot be undone.'))return;
+ const {data:tracks,error:trackError}=await client.from("music_release_tracks")
+  .select("media_path").eq("release_id",id);
+ if(trackError){alert("Could not check release tracks. Nothing was deleted: "+trackError.message);return;}
+ message.textContent="Deleting release from the music catalogue…";
+ // Delete the database row first. The homepage reads from this table, so this is
+ // the authoritative operation. Selecting the deleted id detects silent RLS no-ops.
+ const {data:deletedRows,error:deleteError}=await client.from("music_releases")
+  .delete().eq("id",id).select("id");
+ if(deleteError){message.textContent="Delete failed.";alert("Delete failed: "+deleteError.message);return;}
+ if(!Array.isArray(deletedRows)||deletedRows.length!==1){
+  message.textContent="Release was NOT deleted.";
+  alert("The database did not confirm deletion. The song is still in the catalogue. Check that your signed-in admin account has the review_releases permission in Supabase. No media files were removed.");
+  return;
+ }
+ // The database deletion cascades to track, likes, comments and view records.
+ // Remove the associated storage objects only after the database confirms success.
  const mediaPaths=[release.media_path,release.cover_image_path,...(tracks||[]).map(t=>t.media_path)].filter(Boolean);
  if(mediaPaths.length){
   const {error:storageError}=await client.storage.from("music-media").remove([...new Set(mediaPaths)]);
-  if(storageError)console.warn("Some media files could not be removed from storage:",storageError.message);
+  if(storageError)console.error("Release deleted from database, but media cleanup failed:",storageError.message);
  }
  if(release.payment_proof_path){
   const {error:proofError}=await client.storage.from("payment-proofs").remove([release.payment_proof_path]);
-  if(proofError)console.warn("Payment proof cleanup failed:",proofError.message);
+  if(proofError)console.warn("Release deleted, but payment proof cleanup failed:",proofError.message);
  }
- const {error}=await client.from("music_releases").delete().eq("id",id);
- if(error){alert("Delete failed: "+error.message);return;}
- document.getElementById("releaseManagementMessage").textContent="Release deleted.";
+ message.textContent="Release permanently deleted from the database and removed from the public catalogue.";
  await loadReleaseManagement();
 }
 async function loadPromotionManager(){
