@@ -511,6 +511,13 @@
       loadArtistDirectory().catch(error=>console.warn('Artist directory failed:',error));
       loadEngagementSummaries().catch(error=>console.warn('Engagement summaries failed:',error));
 
+      // Resolve clean shared links after artist names are available. The URL uses
+      // the readable title-artist slug, never an internal database id.
+      const shareParams=new URLSearchParams(window.location.search);
+      const linkedRelease=shareParams.get('release');
+      const linkedSlug=shareParams.get('release-slug');
+      const openSharedSlug=()=>{if(linkedSlug&&!openReleaseByShareSlug(linkedSlug))console.warn('Shared release slug was not found:',linkedSlug);};
+
       // Artist names are optional decoration. Fetch them after the music is already visible.
       const artistIds=[...new Set(releaseCache.map(x=>x.artist_id).filter(Boolean))];
       if(artistIds.length){
@@ -521,10 +528,11 @@
             (artists||[]).forEach(artist=>artistMap[artist.id]=artist.stage_name);
             releaseCache.forEach(item=>{item.artistName=artistMap[item.artist_id]||'Independent artist';});
             renderCatalogue();
+            if(!linkedRelease)openSharedSlug();
           }).catch(error=>console.warn('Artist name lookup failed:',error));
+      }else if(!linkedRelease){
+        openSharedSlug();
       }
-
-      const linkedRelease=new URLSearchParams(window.location.search).get('release');
       if(linkedRelease)openRelease(linkedRelease);
     }catch(error){
       console.error('Public music catalogue failed:',error);
@@ -811,9 +819,34 @@
       window.prompt('Copy the ZEDWESTMUSIC.COM website link:',websiteUrl);
     }
   }
-  function releaseSlug(value){return String(value||'').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,110);}
-  function makeReleaseLink(id){const item=releaseCache.find(x=>x.id===id);const slug=item?releaseSlug((item.title||'')+' '+(item.artistName||'independent-artist')):'';return 'https://zedwest-music.pages.dev/share/'+(slug||encodeURIComponent(id));}
-  async function shareRelease(id){const item=releaseCache.find(x=>x.id===id);if(!item){alert('This release is not ready to share. Please refresh the music list and try again.');return;}const url=makeReleaseLink(id);const title=(item.title||'Music release')+' by '+(item.artistName||'Independent artist')+' | ZEDWESTMUSIC.COM';const text='Listen to '+(item.title||'this release')+' by '+(item.artistName||'Independent artist')+' on ZEDWESTMUSIC.COM.';try{if(navigator.share){await navigator.share({title,text,url});}else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(url);alert('Release link copied: '+url);}else{window.prompt('Copy this release link:',url);}}catch(error){if(error&&error.name!=='AbortError')window.prompt('Copy this release link:',url);}}
+  function releaseSlug(value){return String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,110);}
+  function makeReleaseLink(id){
+    const item=releaseCache.find(x=>x.id===id);
+    const slug=item?releaseSlug((item.title||'')+' '+(item.artistName||'Independent artist')):'';
+    return 'https://zedwest-music.pages.dev/share/'+(slug||'release');
+  }
+  function openReleaseByShareSlug(slug){
+    const wanted=String(slug||'');
+    if(!wanted)return false;
+    const item=releaseCache.find(x=>releaseSlug((x.title||'')+' '+(x.artistName||'Independent artist'))===wanted);
+    if(!item)return false;
+    openRelease(item.id);
+    const cleanUrl=window.location.pathname+window.location.hash;
+    window.history.replaceState({},'',cleanUrl);
+    return true;
+  }
+  async function shareRelease(id){
+    const item=releaseCache.find(x=>x.id===id);
+    if(!item){alert('This release is not ready to share. Please refresh the music list and try again.');return;}
+    const url=makeReleaseLink(id);
+    const title=(item.title||'Music release')+' by '+(item.artistName||'Independent artist')+' | ZEDWESTMUSIC.COM';
+    const text='Listen to '+(item.title||'this release')+' by '+(item.artistName||'Independent artist')+' on ZEDWESTMUSIC.COM.';
+    try{
+      if(navigator.share){await navigator.share({title,text,url});}
+      else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(url);alert('Release link copied: '+url);}
+      else{window.prompt('Copy this release link:',url);}
+    }catch(error){if(error&&error.name!=='AbortError')window.prompt('Copy this release link:',url);}
+  }
   function closeReleaseDetail(){document.getElementById('releaseDetail').classList.remove('open');document.body.style.overflow='';}
   window.copyWebsiteLink=copyWebsiteLink;window.toggleArtistFollow=toggleArtistFollow;window.openRelease=openRelease;window.closeReleaseDetail=closeReleaseDetail;window.shareRelease=shareRelease;window.downloadRelease=downloadRelease;window.toggleReleaseLike=toggleReleaseLike;window.submitReleaseComment=submitReleaseComment;
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeReleaseDetail();});
